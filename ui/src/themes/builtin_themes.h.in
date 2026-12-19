@@ -1,0 +1,14 @@
+// Made by CMake from ui/themes/builtin/*/theme.rcss.
+#pragma once
+
+namespace shard::ui::themes {
+
+struct BuiltinTheme {
+  const char* id;
+  const char* rcss;
+};
+
+inline constexpr BuiltinTheme kBuiltinThemes[] = {
+@SHARD_BUILTIN_THEMES@};
+
+} // namespace shard::ui::themes

@@ -1,0 +1,14 @@
+/**
+ * @name OLED
+ * @author Shard
+ * @version 2.0.0
+ * @description True black, so that OLED pixels stay off.
+ */
+
+body {
+  --bg-0: #000000; --bg-1: #040404; --bg-2: #090909; --bg-3: #101010; --bg-4: #181818;
+  --stroke: #1a1a1a; --stroke-2: #252525; --stroke-3: #333333;
+  --fg: #f0f2f8; --fg-2: #b8becf; --fg-3: #7a8195; --fg-4: #525866;
+  --accent: #5b9dff; --accent-2: #7c83ff; --accent-ink: #000000; --accent-soft: #669dff24; --accent-softer: #669dff12;
+  --focus: #5b9dff;
+}

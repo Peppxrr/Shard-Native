@@ -1,0 +1,19 @@
+/* Theme API 1 tokens with the values of the Default theme. docs/UI-DESIGN.md
+   says what each is for. No other style sheet contains a colour or a size that
+   has a token here. */
+body {
+  --bg-0: #0f1011; --bg-1: #151617; --bg-2: #1c1d1f; --bg-3: #25272a; --bg-4: #303336;
+  --stroke: #242628; --stroke-2: #313437; --stroke-3: #464a4f;
+  --fg: #ecedee; --fg-2: #b3b7bc; --fg-3: #8b9097; --fg-4: #686d74;
+  --accent: #3a6fe8; --accent-2: #7ea4f7; --accent-ink: #ffffff; --accent-soft: #4c82f72e; --accent-softer: #4c82f717;
+  --rec: #e5484d; --rec-soft: #e5484d26; --ok: #46a872; --ok-soft: #46a87226;
+  --warn: #dba13a; --warn-soft: #dba13a26; --danger: #e5555a; --danger-soft: #e5555a26;
+  --r-xs: 4dp; --r-sm: 6dp; --r-md: 8dp; --r-lg: 10dp; --r-xl: 12dp; --r-pill: 999dp;
+  --sp-1: 4dp; --sp-2: 8dp; --sp-3: 12dp; --sp-4: 16dp; --sp-5: 20dp; --sp-6: 24dp; --sp-8: 32dp; --sp-10: 40dp;
+  --font-ui: Inter; --font-mono: Shard Mono;
+  --fs-10: 10dp; --fs-11: 11dp; --fs-12: 12dp; --fs-13: 13dp; --fs-14: 14dp; --fs-15: 15dp; --fs-17: 17dp; --fs-20: 20dp; --fs-26: 26dp;
+  --control-height: 32dp; --control-radius: 6dp; --focus: #7ea4f7;
+  --page-gutter: 24dp; --page-padding-block: 24dp; --titlebar-h: 48dp; --window-controls-w: 138dp; --sidebar-w: 224dp;
+  --overlay-bg: #000000a6; --media-badge-bg: #000000c7; --media-badge-fg: #ffffff;
+  --player-bg: #000000; --favorite: #f2c14e;
+}

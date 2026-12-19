@@ -1,0 +1,4 @@
+#!/bin/sh
+# Started by the AppImage runtime, which sets APPIMAGE and mounts this folder.
+here="$(dirname "$(readlink -f "$0")")"
+exec "$here/usr/bin/shard" "$@"

@@ -1,0 +1,86 @@
+name: FFmpeg
+
+# Builds Shard's FFmpeg DLLs (scripts/ffmpeg). A pull request that changes the
+# recipe only builds it. Started by hand with "publish", it also uploads the archive as
+# a prerelease, whose URL and SHA-256 then go into runtime-dependencies.json.
+# The prerelease is never marked latest, so no updater sees it, and a published
+# revision is never replaced: raise `revision` in scripts/ffmpeg/build-pins.json.
+# Headers and import libraries are made from the pinned source and the DLLs by
+# scripts/ffmpeg/make-dev-package.ps1, so the archive does not carry them.
+on:
+  pull_request:
+    paths: ["scripts/ffmpeg/**", ".github/workflows/ffmpeg.yml"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this revision as a prerelease
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-ffmpeg
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - id: meta
+        run: |
+          $pins = Get-Content scripts/ffmpeg/build-pins.json -Raw | ConvertFrom-Json
+          "tag=ffmpeg-$($pins.ffmpeg.version)-$($pins.revision)" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+      - name: Build (runner MSYS2)
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ffmpeg/build-windows.ps1 -Msys C:\msys64
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: failure()
+        with:
+          name: ffmpeg-build-logs
+          path: vendor/ffmpeg-build/*.log
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: shard-ffmpeg
+          if-no-files-found: error
+          path: |
+            vendor/ffmpeg-build/shard-ffmpeg-*.zip
+            vendor/ffmpeg-build/ffmpeg-*.tar.xz
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: shard-ffmpeg
+          path: dist
+      - name: Publish prerelease (never latest, never replaced)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already published; bump revision in scripts/ffmpeg/build-pins.json for a new build."
+            exit 0
+          fi
+          sha256sum dist/*
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "FFmpeg $TAG" \
+            --notes "Shard's FFmpeg build (scripts/ffmpeg/build-windows.ps1), with its FFmpeg source tarball. Pinned by SHA-256 in runtime-dependencies.json. Not a Shard app release." \
+            dist/*

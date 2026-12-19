@@ -1,0 +1,70 @@
+<rml>
+<head>
+  <title>Shard</title>
+</head>
+<body>
+  <div id="app" data-shard-component="app" data-sidebar="full">
+    <div class="backdrop backdrop--before"></div>
+    <aside class="sidebar" data-shard-slot="sidebar" data-model="shell">
+      <div class="brand" data-app-region="drag">
+        <img src="../app-icons/icon-256.png"/>
+        <span>Shard</span>
+        <button class="side-button" data-app-region="no-drag" title="Collapse sidebar" data-event-click="toggle_sidebar"><shard-icon name="sidebar"/></button>
+      </div>
+      <nav class="nav" data-shard-component="navigation">
+        <button class="nav__item rail-only" title="Expand sidebar" data-event-click="toggle_sidebar"><shard-icon name="sidebar"/></button>
+        <button class="nav__item" data-shard-nav="capture" title="Capture" data-tooltip-side="right"><shard-icon name="video"/><span>Capture</span></button>
+        <button class="nav__item" data-shard-nav="library" title="Library"><shard-icon name="library"/><span>Library</span></button>
+        <button class="nav__item" data-shard-nav="games" title="Games"><shard-icon name="box"/><span>Games</span></button>
+        <button class="nav__item" data-shard-nav="settings" title="Settings"><shard-icon name="settings"/><span>Settings</span></button>
+      </nav>
+      <div class="sidebar__space" data-shard-slot="titlebar-drag" data-app-region="drag"></div>
+      <div data-shard-slot="statusbar">
+        <div class="sidebar__part update-notice" data-if="update">
+          <button class="update-notice__open" data-attr-title="update_label" data-tooltip-side="right" data-event-click="open_updates"><shard-icon data-attr-name="update_ready ? 'check' : 'refresh-cw'"/><span>{{update_label}}</span></button>
+          <button class="update-notice__close" title="Dismiss" data-event-click="dismiss_update"><shard-icon name="x"/></button>
+        </div>
+        <div class="sidebar__part live" data-class-live--recording="recording">
+          <div class="live__who" data-attr-title="tooltip">
+            <div class="game-icon" data-shard-slot="status-game-icon">
+              <shard-image data-if="icon != ''" data-attr-src="icon"/>
+              <shard-icon data-if="icon == ''" data-attr-name="kind == 'monitor' ? 'monitor' : 'box'"/>
+            </div>
+            <div class="grow live__text">
+              <div class="live__name ellipsis">{{name}}</div>
+              <div class="sidebar__text ellipsis">{{state}}</div>
+            </div>
+          </div>
+          <div class="live__actions" data-if="failed">
+            <button variant="primary" title="Restart capture" data-event-click="restart"><shard-icon name="refresh-cw"/><span class="live__label">Restart capture</span></button>
+          </div>
+          <div class="live__actions" data-if="!failed">
+            <div class="split"><button variant="primary" data-shard-component="capture-button" data-attr-data-shard-state="saving ? 'saving' : 'ready'" data-attrif-disabled="!can_save" data-attrif-loading="saving" data-attr-title="save_label" data-event-click="save"><shard-icon class="live__save-icon" name="save"/><span class="live__label">{{recording ? save_length : save_label}}</span></button><button id="save-length" class="live__label" variant="primary" icon="chevron-down" data-attrif-disabled="!can_save || saving" data-event-click="save_menu" title="Save another length" aria-label="Save another length"/></div>
+            <button variant="default" data-attr-icon="recording ? 'stop' : 'disc'" data-shard-component="record-button" data-class-btn--recording="recording" data-attr-data-shard-state="recording ? 'recording' : 'idle'" data-attrif-disabled="!can_record" data-attr-title="recording ? 'Stop recording' : 'Record'" data-event-click="record"><span class="live__label" data-if="recording">{{record_time}}</span></button>
+          </div>
+        </div>
+        <div class="sidebar__part export-line" data-if="exporting" data-attr-title="export_title">
+          <div class="export-line__head"><span class="sidebar__text ellipsis">{{export_text}}</span><button class="export-line__cancel" title="Cancel export" data-event-click="cancel_export"><shard-icon name="x"/></button></div>
+          <shard-meter data-attr-value="export_percent"/>
+        </div>
+        <div class="sidebar__part" data-shard-slot="status-tools">
+          <button class="console-launcher" data-if="console" data-shard-nav="console" data-shard-slot="console-launcher" title="Developer console" data-tooltip-side="right"><shard-icon name="terminal"/><span>Developer console</span></button>
+          <button class="storage-line" data-attr-title="storage" data-event-click="open_storage">
+            <div class="sidebar__text ellipsis">{{storage}}</div>
+            <shard-meter data-if="storage_limited" data-attr-value="storage_percent"/>
+          </button>
+        </div>
+      </div>
+    </aside>
+    <div class="main">
+      <main class="content" data-shard-slot="content" data-size-container></main>
+      <div class="window-controls" data-shard-slot="window-controls">
+        <button data-window-button="minimize" title="Minimize"><shard-icon name="window-minimize"/></button>
+        <button data-window-button="maximize"><shard-icon class="when-normal" name="window-maximize"/><shard-icon class="when-maximized" name="window-restore"/></button>
+        <button data-window-button="close" title="Close"><shard-icon name="window-close"/></button>
+      </div>
+    </div>
+    <div class="backdrop backdrop--after"></div>
+  </div>
+</body>
+</rml>

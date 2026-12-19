@@ -1,0 +1,6 @@
+// Generated from vendor/obs-hook-payload/<version>/manifest.json.
+#pragma once
+
+namespace shard::hook {
+inline constexpr char kPinnedManifestJson[] = R"json(@SHARD_HOOK_MANIFEST_JSON@)json";
+}

@@ -1,0 +1,49 @@
+# Source of the Electron app, for comparison
+/reference/
+
+# Internal notes and plans, kept beside the code but never published
+/internal/
+/HANDOFF.md
+/docs/dev/
+*.local.md
+
+# Build output
+/build/
+/build_*/
+/out/
+/cmake-build-*/
+*.user
+*.suo
+*.obj
+.vs/
+CMakeUserPresets.json
+
+# Fetched / downloaded dependencies (pinned by hash, never committed)
+/vendor/downloads/
+/vendor/ffmpeg/
+/vendor/velopack/
+/vendor/ffmpeg-build/
+/vcpkg_installed/
+
+# Staged runtime output
+/core-bin/
+/ui-bin/
+/export-bin/
+
+# Logs & temp
+/tmp/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Worktrees and settings of coding agents
+/.claude/
+/.codex/
+/.cursor/
+
+# Python bytecode
+__pycache__/
+
+# Packages made by scripts/package.*
+/dist/

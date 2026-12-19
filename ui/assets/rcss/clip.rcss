@@ -1,0 +1,32 @@
+/* Pieces several pages share, and the clip card. */
+.btn--recording { background-color: var(--rec); color: #ffffff; }
+.btn--recording:hover { background-color: #d23c41; }
+.nav__item:focus-visible { box-shadow: var(--focus) 0 0 0 2dp inset; }
+[data-shard-component="record-button"][data-shard-state="idle"] shard-icon { color: var(--rec); }
+
+.facts__title { display: flex; align-items: center; height: 32dp; margin-bottom: var(--sp-2); }
+.facts__title h2 { flex: 1 1 0; }
+.fact { display: flex; align-items: center; gap: var(--sp-3); min-height: 32dp; border-top: 1px var(--stroke); font-size: var(--fs-13); line-height: 18dp; }
+.fact__name { flex: 0 0 auto; color: var(--fg-3); }
+.fact__value { flex: 1 1 0; min-width: 0; text-align: right; }
+.link { color: var(--fg-3); font-size: var(--fs-13); font-weight: 500; }
+.fact shard-keys { flex: 1 0 auto; justify-content: flex-end; }
+.link:hover { color: var(--fg); }
+
+.clips { display: flex; flex-wrap: wrap; margin: 0 -8dp; }
+.clips > div { flex: 0 0 auto; min-width: 0; padding: 0 8dp 20dp; }
+.clip__thumb { display: block; position: relative; width: 100%; border-radius: var(--r-md); background-color: var(--bg-2); overflow: hidden; }
+.clip__thumb shard-image { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.clip__placeholder { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--fg-4); }
+.clip__placeholder shard-icon { width: 24dp; height: 24dp; }
+.clip__badge { position: absolute; bottom: 6dp; height: 18dp; padding: 0 5dp; border-radius: var(--r-xs); background-color: var(--media-badge-bg); color: var(--media-badge-fg); font-size: var(--fs-12); line-height: 18dp; }
+.clip__source { left: 6dp; }
+.clip__duration { font-family: var(--font-mono); }
+.clip__corner { display: flex; position: absolute; left: 6dp; right: 6dp; bottom: 6dp; justify-content: flex-end; gap: 4dp; }
+.clip__corner .clip__badge { position: static; flex: 0 0 auto; }
+.clip__corner .clip__lag { width: 22dp; padding: 2dp 4dp; color: var(--warn); }
+.clip__lag shard-icon { display: block; width: 14dp; height: 14dp; }
+.clip__star { position: absolute; top: 6dp; right: 6dp; width: 22dp; height: 22dp; padding: 4dp; border-radius: var(--r-xs); background-color: var(--media-badge-bg); color: var(--favorite); }
+.clip__star shard-icon { width: 14dp; height: 14dp; }
+.clip__title { margin-top: var(--sp-2); font-weight: 500; }
+.clip__meta { font-size: var(--fs-12); line-height: 18dp; color: var(--fg-3); }

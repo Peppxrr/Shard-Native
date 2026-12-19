@@ -1,0 +1,130 @@
+/* Sidebar, page area, page bars and window buttons. */
+/* The z-index keeps the two layers for themes above the background of #app,
+   also when a theme puts them behind everything. */
+#app { display: flex; position: relative; z-index: 0; width: 100%; height: 100%; }
+.backdrop { position: absolute; pointer-events: none; }
+.main { flex: 1 1 0; min-width: 0; height: 100%; position: relative; }
+.content { width: 100%; height: 100%; }
+.page { display: flex; flex-direction: column; width: 100%; height: 100%; }
+.page-scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; padding: var(--page-padding-block) var(--page-gutter); }
+body[data-height="short"] .page-scroll { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+
+/* --- sidebar ------------------------------------------------------------- */
+.sidebar {
+  display: flex; flex: 0 0 auto; flex-direction: column; width: var(--sidebar-w); height: 100%;
+  background-color: var(--bg-1); border-right: 1px var(--stroke);
+}
+.brand { display: flex; flex: 0 0 auto; align-items: center; height: var(--titlebar-h); padding: 0 var(--sp-2) 0 var(--sp-4); gap: 10dp; }
+.brand img { width: 20dp; height: 20dp; }
+.brand span { flex: 1 1 0; font-weight: 600; }
+.nav { display: flex; flex: 0 0 auto; flex-direction: column; gap: 2dp; padding: var(--sp-1) var(--sp-2); }
+.nav__item {
+  display: flex; align-items: center; gap: 10dp; width: 100%; height: 34dp; padding: 0 10dp;
+  border-radius: var(--r-sm); color: var(--fg-2); font-weight: 500;
+}
+.nav__item:hover { background-color: var(--bg-2); }
+.nav__item[aria-current="page"] { background-color: var(--bg-3); color: var(--fg); }
+.nav__item shard-icon, .side-button shard-icon { width: 16dp; height: 16dp; }
+.side-button {
+  display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32dp; height: 32dp;
+  border-radius: var(--r-sm); color: var(--fg-3);
+}
+.side-button:hover { background-color: var(--bg-3); color: var(--fg); }
+.sidebar__space { flex: 1 1 0; min-height: 0; }
+
+.sidebar__part { flex: 0 0 auto; padding: var(--sp-3); border-top: 1px var(--stroke); }
+.sidebar__text { font-size: var(--fs-12); line-height: 16dp; color: var(--fg-3); }
+.live { display: flex; flex-direction: column; gap: var(--sp-3); }
+.live__who { display: flex; align-items: center; gap: 10dp; }
+.live__name { font-weight: 600; }
+.live__actions { display: flex; gap: var(--sp-2); }
+.live__actions > .btn--primary, .live__actions .split { flex: 1 1 0; }
+body[data-page="capture"] .live { display: none; }
+.console-launcher {
+  display: flex; align-items: center; gap: var(--sp-2); width: 100%; height: 28dp; margin-bottom: var(--sp-2); border-radius: var(--r-sm); color: var(--fg-3);
+  font-size: var(--fs-12); text-align: left;
+}
+.update-notice { display: flex; align-items: center; gap: var(--sp-1); padding-top: var(--sp-2); padding-bottom: var(--sp-2); }
+.update-notice__open { display: flex; flex: 1 1 0; min-width: 0; align-items: center; gap: var(--sp-2); height: 28dp; font-size: var(--fs-12); text-align: left; }
+.update-notice__close { flex: 0 0 28dp; width: 28dp; height: 28dp; padding: 6dp; margin-right: -6dp; box-sizing: border-box; color: var(--fg-3); }
+.update-notice__close:hover { color: var(--fg); }
+.update-notice shard-icon { display: block; width: 16dp; height: 16dp; }
+.console-launcher:hover, .console-launcher[aria-current="page"] { color: var(--fg); }
+.export-line { padding-top: var(--sp-2); }
+.export-line__head { display: flex; align-items: center; height: 28dp; }
+.export-line__head .sidebar__text { display: block; flex: 1 1 0; min-width: 0; }
+.export-line__cancel { flex: 0 0 28dp; width: 28dp; height: 28dp; padding: 6dp; margin-right: -6dp; box-sizing: border-box; color: var(--fg-3); }
+.export-line__cancel:hover { color: var(--fg); }
+.export-line__cancel shard-icon { display: block; width: 16dp; height: 16dp; }
+.console-launcher shard-icon { width: 16dp; height: 16dp; }
+.storage-line { display: block; width: 100%; text-align: left; cursor: pointer; }
+.storage-line:hover .sidebar__text { color: var(--fg-2); }
+.storage-line shard-meter { margin-top: var(--sp-2); }
+
+.game-icon {
+  display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32dp; height: 32dp;
+  border-radius: var(--r-sm); background-color: var(--bg-3); color: var(--fg-3); overflow: hidden;
+}
+.game-icon shard-image { width: 100%; height: 100%; }
+.game-icon shard-icon { width: 50%; height: 50%; }
+
+/* The rail: narrow windows, or the user's choice. */
+#app[data-sidebar="rail"] .sidebar { width: 56dp; }
+#app[data-sidebar="rail"] .brand { padding: 0; justify-content: center; }
+#app[data-sidebar="rail"] .brand span, #app[data-sidebar="rail"] .brand .side-button { display: none; }
+#app[data-sidebar="rail"] .nav__item { width: 40dp; height: 38dp; padding: 0; justify-content: center; }
+#app[data-sidebar="rail"] .nav__item span { display: none; }
+#app[data-sidebar="rail"] .sidebar__part { padding: var(--sp-2); }
+#app[data-sidebar="rail"] .live { align-items: center; gap: var(--sp-2); }
+#app[data-sidebar="rail"] .live__text, #app[data-sidebar="rail"] .live__label { display: none; }
+#app[data-sidebar="rail"] .live__actions { flex-direction: column; }
+#app[data-sidebar="rail"] .live__actions .btn { flex: 0 0 auto; width: 40dp; height: 36dp; padding: 0; line-height: 36dp; }
+#app[data-sidebar="rail"] .live__actions .split { flex: 0 0 auto; }
+#app[data-sidebar="rail"] .live__actions .split .btn { border-radius: var(--r-sm); }
+#app[data-sidebar="rail"] .live__actions .btn shard-icon { margin: 0; }
+/* The clock of a recording takes the room of the words. */
+#app[data-sidebar="full"] .live:not(.live--recording) .live__save-icon { display: none; }
+#app[data-sidebar="rail"] .console-launcher { width: 40dp; height: 36dp; justify-content: center; }
+#app[data-sidebar="rail"] .console-launcher:hover, #app[data-sidebar="rail"] .console-launcher[aria-current="page"] { background-color: var(--bg-3); }
+#app[data-sidebar="rail"] .update-notice__open { width: 40dp; height: 36dp; justify-content: center; border-radius: var(--r-sm); }
+#app[data-sidebar="rail"] .update-notice__open:hover { background-color: var(--bg-3); }
+#app[data-sidebar="rail"] .update-notice__open span, #app[data-sidebar="rail"] .update-notice__close { display: none; }
+#app[data-sidebar="rail"] .console-launcher span { display: none; }
+#app[data-sidebar="rail"] .storage-line .sidebar__text { display: none; }
+#app[data-sidebar="rail"] .storage-line shard-meter { margin: var(--sp-1) 0; }
+#app[data-sidebar="rail"] .export-line__head { height: 36dp; justify-content: center; }
+#app[data-sidebar="rail"] .export-line .sidebar__text { display: none; }
+#app[data-sidebar="rail"] .export-line__cancel { margin: 0; }
+.rail-only { display: none; }
+#app[data-sidebar="rail"][data-room] .rail-only { display: flex; }
+
+/* --- page bar ------------------------------------------------------------ */
+shard-bar {
+  display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; width: 100%;
+  padding-left: var(--page-gutter); border-bottom: 1px var(--stroke);
+}
+.bar-title { flex: 0 0 auto; height: var(--titlebar-h); line-height: var(--titlebar-h); padding-right: var(--sp-5); font-size: var(--fs-15); white-space: nowrap; }
+.bar-tabs { display: flex; flex: 0 0 auto; height: var(--titlebar-h); }
+.bar-tools { display: flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: flex-end; gap: var(--sp-2); height: var(--titlebar-h); padding-left: var(--sp-4); }
+shard-bar[data-rows="1"] { padding-right: var(--window-controls-w); }
+shard-bar[data-rows="2"] .bar-tools, shard-bar[data-rows="3"] .bar-tools {
+  flex: 0 0 100%; justify-content: flex-start; padding-left: 0; padding-right: var(--page-gutter);
+}
+shard-bar[data-rows="3"] .bar-tabs { flex: 0 0 100%; margin-left: -12dp; }
+[data-width="narrow"] shard-bar { --page-gutter: 16dp; }
+[data-width="narrow"] .page-scroll { padding-left: 16dp; padding-right: 16dp; }
+
+/* --- window buttons ------------------------------------------------------ */
+.window-controls { position: absolute; top: 0; right: 0; display: flex; height: var(--titlebar-h); z-index: 50; }
+.window-controls button { display: flex; align-items: center; justify-content: center; width: 46dp; height: 100%; color: var(--fg-2); }
+.window-controls button:hover { color: var(--fg); background-color: var(--bg-3); }
+.window-controls button[data-window-button="close"]:hover { color: #ffffff; background-color: #c42b1c; }
+.window-controls shard-icon { width: 10dp; height: 10dp; }
+.when-maximized { display: none; }
+body[data-window-state="maximized"] .when-maximized { display: inline-block; }
+body[data-window-state="maximized"] .when-normal { display: none; }
+body[data-window-state="fullscreen"] .window-controls { display: none; }
+/* The system draws the title bar with its buttons above the page. */
+body[data-window-frame="system"] { --window-controls-w: 0dp; }
+body[data-window-frame="system"] .window-controls { display: none; }
+body[data-window-active="false"] .window-controls button { color: var(--fg-4); }

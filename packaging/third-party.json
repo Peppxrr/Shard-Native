@@ -1,0 +1,98 @@
+{
+  "comment": "Third-party code in the shipped app, for scripts/make_notices.py. vcpkg components take their version from vcpkg's status file and their licence text from share/<port>/copyright of the installed tree, so the notice always matches what was linked. 'texts' are paths in the repository.",
+  "components": [
+    {
+      "name": "OBS Studio Game Capture payload",
+      "platforms": ["windows"],
+      "version": "32.2.1 (official signed release files, unmodified)",
+      "license": "GPL-2.0-or-later",
+      "url": "https://obsproject.com/ (source: https://github.com/obsproject/obs-studio/tree/32.2.1)",
+      "files": "obs-hook/graphics-hook32.dll, graphics-hook64.dll, inject-helper32.exe, inject-helper64.exe",
+      "texts": ["LICENSE"]
+    },
+    {
+      "name": "obs-vkcapture",
+      "platforms": ["linux"],
+      "version": "1.5.6 (unmodified)",
+      "license": "GPL-2.0-or-later; elfhacks inside libobs_glcapture.so: Zlib",
+      "url": "https://github.com/nowrep/obs-vkcapture/tree/a9ea91fe1994708067e95d4159852b11b4209a16",
+      "files": "vkcapture/libVkLayer_obs_vkcapture.so, vkcapture/libobs_glcapture.so",
+      "texts": ["LICENSE"]
+    },
+    {
+      "name": "FFmpeg",
+      "platforms": ["windows"],
+      "version": "from FFmpeg-README.txt",
+      "license": "GPL-2.0-or-later",
+      "url": "https://ffmpeg.org/ (exact source, configuration and statically linked libraries: FFmpeg-README.txt)",
+      "files": "avcodec-63.dll, avfilter-12.dll, avformat-63.dll, avutil-61.dll, swresample-7.dll, swscale-10.dll",
+      "texts": ["licenses/FFmpeg-LICENSE.txt"]
+    },
+    {
+      "name": "Libraries linked statically into the FFmpeg DLLs",
+      "platforms": ["windows"],
+      "version": "MSYS2 UCRT64 package versions listed in FFmpeg-README.txt",
+      "license": "x264, x265: GPL-2.0-or-later; dav1d: BSD-2-Clause; SVT-AV1: BSD-3-Clause-Clear with the AOMedia Patent License 1.0; Intel libvpl: MIT; nv-codec-headers: MIT; AMF headers: MIT; zlib: Zlib; GCC runtime: GPL-3.0-or-later WITH GCC-exception-3.1; MinGW-w64 runtime: ZPL-2.1 and MIT",
+      "url": "Sources: https://repo.msys2.org/mingw/sources/",
+      "files": "inside the FFmpeg DLLs",
+      "texts": ["licenses/x265-LICENSE.txt"],
+      "ffmpegLicenses": true
+    },
+    { "name": "SDL", "vcpkg": "sdl3", "license": "Zlib", "url": "https://www.libsdl.org/", "files": "SDL3.dll" },
+    { "name": "RmlUi", "vcpkg": "rmlui", "license": "MIT", "url": "https://github.com/mikke89/RmlUi", "files": "rmlui.dll" },
+    { "name": "lunasvg", "vcpkg": "lunasvg", "license": "MIT", "url": "https://github.com/sammycage/lunasvg", "files": "lunasvg.dll" },
+    { "name": "plutovg", "vcpkg": "plutovg", "license": "MIT", "url": "https://github.com/sammycage/plutovg", "files": "plutovg.dll" },
+    { "name": "FreeType", "vcpkg": "freetype", "license": "FTL (chosen over GPL-2.0)", "url": "https://freetype.org/", "files": "freetype.dll" },
+    { "name": "libpng", "vcpkg": "libpng", "license": "libpng-2.0", "url": "http://www.libpng.org/pub/png/libpng.html", "files": "libpng16.dll" },
+    { "name": "zlib", "vcpkg": "zlib", "license": "Zlib", "url": "https://zlib.net/", "files": "libz.dll" },
+    { "name": "bzip2", "vcpkg": "bzip2", "license": "bzip2-1.0.6", "url": "https://sourceware.org/bzip2/", "files": "bz2.dll" },
+    { "name": "Brotli", "vcpkg": "brotli", "license": "MIT", "url": "https://github.com/google/brotli", "files": "brotlicommon.dll, brotlidec.dll" },
+    { "name": "GNU FriBidi", "platforms": ["linux"], "vcpkg": "fribidi", "license": "LGPL-2.1-or-later", "url": "https://github.com/fribidi/fribidi", "files": "inside SDL" },
+    { "name": "SQLite", "vcpkg": "sqlite3", "license": "Public domain (blessing)", "url": "https://sqlite.org/", "files": "sqlite3.dll" },
+    { "name": "IXWebSocket", "vcpkg": "ixwebsocket", "license": "BSD-3-Clause", "url": "https://github.com/machinezone/IXWebSocket", "files": "shard.exe, shardcore.exe" },
+    { "name": "JSON for Modern C++", "vcpkg": "nlohmann-json", "license": "MIT", "url": "https://github.com/nlohmann/json", "files": "shard.exe, shardcore.exe, shard-export.exe" },
+    { "name": "robin-hood-hashing", "vcpkg": "robin-hood-hashing", "license": "MIT", "url": "https://github.com/martinus/robin-hood-hashing", "files": "rmlui.dll" },
+    { "name": "itlib", "vcpkg": "itlib", "license": "MIT", "url": "https://github.com/iboB/itlib", "files": "rmlui.dll" },
+    {
+      "name": "Velopack",
+      "version": "1.2.161",
+      "license": "MIT",
+      "url": "https://github.com/velopack/velopack",
+      "files": "the update code in shard, and on Windows the installer's Update.exe and Setup.exe",
+      "texts": ["licenses/Velopack-LICENSE.txt"]
+    },
+    {
+      "name": "Inter",
+      "version": "4.001",
+      "license": "OFL-1.1",
+      "url": "https://github.com/rsms/inter",
+      "files": "assets/fonts/Inter.ttf",
+      "texts": ["licenses/Inter-LICENSE.txt"]
+    },
+    {
+      "name": "Feather icons",
+      "version": "4.29.2",
+      "license": "MIT",
+      "url": "https://github.com/feathericons/feather",
+      "files": "assets/icons/*.svg",
+      "texts": ["licenses/Feather-LICENSE.txt"]
+    },
+    {
+      "name": "Lucide icons",
+      "version": "0.468.0",
+      "license": "ISC",
+      "url": "https://github.com/lucide-icons/lucide",
+      "files": "assets/icons/*.svg",
+      "texts": ["licenses/Lucide-LICENSE.txt"]
+    },
+    {
+      "name": "Microsoft Visual C++ runtime",
+      "platforms": ["windows"],
+      "version": "from the compiler's redistributable folder",
+      "license": "Microsoft Visual Studio license terms, Distributable Code",
+      "url": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
+      "files": "msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll",
+      "texts": []
+    }
+  ]
+}

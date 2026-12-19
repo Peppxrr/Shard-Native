@@ -1,0 +1,12 @@
+# The same pages drawn by every renderer this platform has. Needs a graphics card.
+add_executable(test_renderers test_renderers.cpp effects.h)
+target_include_directories(test_renderers PRIVATE "${CMAKE_SOURCE_DIR}/shared/tests")
+target_link_libraries(test_renderers PRIVATE shard_ui_app shard_ui_editor)
+target_compile_definitions(test_renderers PRIVATE SHARD_TEST_ASSETS="${CMAKE_SOURCE_DIR}/ui/assets")
+if(WIN32)
+  target_compile_definitions(test_renderers PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
+endif()
+shard_enable_warnings(test_renderers)
+shard_copy_ffmpeg_runtime(test_renderers)
+add_test(NAME test_renderers COMMAND test_renderers)
+set_tests_properties(test_renderers PROPERTIES TIMEOUT 180 LABELS gpu)

@@ -1,0 +1,47 @@
+# shard_ui_widgets: the shared controls, menus, dialogs and the gallery page.
+add_library(shard_ui_widgets STATIC
+  bits.cpp
+  bits.h
+  button.cpp
+  button.h
+  choice.cpp
+  choice.h
+  control.h
+  dialog.cpp
+  dialog.h
+  dom.h
+  field.cpp
+  field.h
+  gallery.cpp
+  grid.cpp
+  grid.h
+  gallery.h
+  menu.cpp
+  menu.h
+  overlays.cpp
+  overlays.h
+  place.h
+  player.cpp
+  player.h
+  select.cpp
+  select.h
+  slider.cpp
+  slider.h
+  splitter.cpp
+  splitter.h
+  suggest.cpp
+  suggest.h
+  toast.cpp
+  toast.h
+  toast_host.h
+  toggle.cpp
+  toggle.h
+  tooltip.cpp
+  tooltip.h
+  video.cpp
+  video.h
+  widgets.cpp
+  widgets.h
+)
+target_link_libraries(shard_ui_widgets PUBLIC shard_ui_runtime PRIVATE shard_shared)
+shard_enable_warnings(shard_ui_widgets)

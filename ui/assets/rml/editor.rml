@@ -1,0 +1,103 @@
+<div id="editor" class="editor" data-size-container data-model="editor" data-shard-component="editor" data-class-editor--theatre="theatre" data-attr-data-tab="tab">
+  <div class="editor-bar" data-shard-slot="toolbar" data-app-region="drag">
+    <button variant="ghost" icon="chevron-left" class="editor-back" data-event-click="library" data-attrif-disabled="exporting" data-attr-title="exporting ? 'Cancel the export to leave' : 'Back to the library'"><span>Library</span></button>
+    <div class="editor-name" data-shard-slot="editor-rename">
+      <span id="editor-title" class="editor-name__text ellipsis" data-app-region="no-drag" data-if="!renaming" data-attr-title="file_name">{{name}}</span>
+      <button class="link editor-name__rename" data-if="!renaming &amp;&amp; can_rename &amp;&amp; !exporting" data-event-click="rename" title="Rename the file" data-shortcut="F2">Rename</button>
+      <input id="rename" class="editor-name__input" data-if="renaming" type="text" maxlength="180" data-shard-slot="rename-input" data-value="rename_text" data-event-blur="rename_done"/>
+    </div>
+    <div class="editor-progress" data-if="exporting" data-shard-slot="editor-export-progress">
+      <span class="editor-progress__text ellipsis">{{export_phase}}</span>
+      <shard-meter plain class="editor-progress__meter" data-attr-value="export_percent"/>
+      <button variant="default" data-event-click="cancel_export">Cancel export</button>
+    </div>
+    <button variant="default" icon="sliders" class="editor-pane-button" data-event-click="toggle_pane" data-attr-aria-pressed="pane_open ? 'true' : 'false'" aria-label="Export, audio and selection" title="Export, audio and selection"/>
+    <button variant="default" data-if="!exporting" data-attrif-disabled="!can_reset" data-event-click="reset" title="Back to the whole clip. Undo brings the edit back.">Reset</button>
+    <button variant="primary" icon="export" data-if="!exporting" data-attrif-disabled="!can_export" data-event-click="export" data-shard-component="export-button">Export</button>
+  </div>
+
+  <div id="editor-body" class="editor-body" data-shard-slot="editor-body">
+    <div class="editor-top">
+      <div class="editor-stage" data-shard-slot="editor-stage">
+        <shard-player id="player"/>
+      </div>
+      <shard-splitter id="inspector-split" axis="x" title="Drag to resize. Double-click to reset."/>
+      <aside id="inspector" class="editor-inspector" data-shard-slot="editor-inspector">
+        <shard-tabs class="editor-tabs" data-attr-value="tab" data-event-change="show_tab(ev.value)"><button value="export">Export</button><button value="audio">Audio</button><button value="selection">Selection</button></shard-tabs>
+        <div class="editor-inspector__scroll">
+          <div class="editor-column">
+            <section class="editor-section" data-section="export" data-shard-slot="editor-output">
+              <h2>Export</h2>
+              <div class="fact"><span class="fact__name">Length</span><span class="fact__value mono">{{export_length}}</span></div>
+              <div class="fact"><span class="fact__name">Resolution</span><span class="fact__value">{{export_resolution}}</span></div>
+              <div class="fact" data-if="export_fps != ''"><span class="fact__name">Frame rate</span><span class="fact__value">{{export_fps}}</span></div>
+              <div class="fact"><span class="fact__name">File size limit</span><span class="fact__value">{{export_limit}}</span></div>
+              <div class="fact" data-if="export_estimate != ''"><span class="fact__name">Estimated size</span><span class="fact__value">{{export_estimate}}</span></div>
+            </section>
+            <section class="editor-section" data-section="audio" data-shard-slot="editor-mixer">
+              <h2>Audio</h2>
+              <p class="editor-empty" data-if="tracks.size == 0">{{audio_empty}}</p>
+              <div data-for="track : tracks">
+                <div class="editor-track" data-shard-component="mixer-track" data-attr-data-colour="track.colour" data-attr-data-muted="track.muted ? 'true' : 'false'" data-attr-data-included="track.included ? 'true' : 'false'">
+                  <div class="editor-track__head">
+                    <button variant="icon" data-attr-icon="track.muted ? 'volume-x' : 'volume-2'" data-event-click="mute(track.stream)" data-attr-aria-pressed="track.muted ? 'true' : 'false'" data-attr-aria-label="(track.muted ? 'Unmute ' : 'Mute ') + track.name" data-attr-title="(track.muted ? 'Unmute ' : 'Mute ') + track.name"/>
+                    <span class="editor-track__name ellipsis" data-attr-title="track.name">{{track.name}}</span>
+                    <span class="editor-track__percent">{{track.percent}}%</span>
+                    <shard-switch data-attrif-checked="track.included" data-event-change="include(track.stream)" data-attr-aria-label="'Include ' + track.name" data-attr-title="track.included ? 'In the export' : 'Left out of the export'"/>
+                  </div>
+                  <shard-slider min="0" max="2" step="0.05" data-attr-value="track.volume" data-attrif-disabled="!track.included" data-event-change="volume(track.stream, ev.value)" data-event-commit="volume_done" data-event-dblclick="volume(track.stream, 1)" data-attr-aria-label="track.name + ' volume'" title="Volume. Double-click for 100%."/>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="editor-column">
+            <section class="editor-section" data-section="selection" data-shard-slot="editor-selection">
+              <h2>Selected clip</h2>
+              <p class="editor-empty" data-if="!has_selection">Click a clip on the timeline to select it.</p>
+              <div data-if="has_selection">
+                <div class="fact"><span class="fact__name">Track</span><span class="fact__value ellipsis">{{sel_track}}</span></div>
+                <div class="fact"><span class="fact__name">Starts</span><shard-clock id="sel-start" data-attr-value="sel_start" data-event-commit="set_start(ev.value)" aria-label="Start of the clip"/></div>
+                <div class="fact"><span class="fact__name">Ends</span><shard-clock id="sel-end" data-attr-value="sel_end" data-event-commit="set_end(ev.value)" aria-label="End of the clip"/></div>
+                <div class="fact"><span class="fact__name">Length</span><span class="fact__value mono">{{sel_length}}</span></div>
+              </div>
+            </section>
+            <section class="editor-section" data-section="shortcuts" data-shard-slot="editor-shortcuts">
+              <h2>Shortcuts</h2>
+              <div data-for="shortcut : shortcuts"><div class="fact"><span class="fact__name">{{shortcut.label}}</span><span class="editor-keys"><span data-for="chord : shortcut.keys"><shard-keys data-attr-keys="chord"/></span></span></div></div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <shard-splitter id="timeline-split" data-shard-slot="timeline-resize" axis="y" title="Drag to resize. Double-click to reset."/>
+    <div id="timeline-pane" class="editor-timeline" data-shard-component="timeline">
+      <div class="editor-tools" data-shard-slot="timeline-tools">
+        <button variant="icon" icon="rotate-ccw" data-event-click="undo" data-attrif-disabled="!can_undo" aria-label="Undo" data-shortcut="Ctrl+Z"/>
+        <button variant="icon" icon="rotate-cw" data-event-click="redo" data-attrif-disabled="!can_redo" aria-label="Redo" data-shortcut="Ctrl+Y"/>
+        <span class="editor-tools__rule"></span>
+        <button variant="ghost" icon="scissors" data-event-click="split(ev.alt_key || ev.shift_key)" data-attrif-disabled="!can_split" title="Split the linked clips at the playhead" data-shortcut="S"><span>Split</span></button>
+        <button variant="ghost" icon="trash-2" data-event-click="delete" data-attrif-disabled="!has_selection" title="Delete the selected clip" data-shortcut="Del"><span>Delete</span></button>
+        <button variant="ghost" icon="crosshair" data-event-click="trim(ev.alt_key)" data-attrif-disabled="!can_trim" title="Move the nearer edge of the selected clip to the playhead. Alt trims only the video."><span>Trim to playhead</span></button>
+        <button variant="ghost" icon="link" data-if="has_audio" data-event-click="link" data-attr-aria-pressed="linked ? 'true' : 'false'" data-attr-title="linked ? 'Audio follows the video clips. Click to edit every track on its own.' : 'Click to let the audio follow the video clips again. Separate audio edits are undone.'"><span>Link audio</span></button>
+        <button variant="ghost" icon="target" data-event-click="snap" data-attr-aria-pressed="snapping ? 'true' : 'false'" title="Edges jump to other edges and the playhead. Alt or Shift turns it off while dragging."><span>Snap</span></button>
+        <span class="grow"></span>
+        <button variant="icon" icon="zoom-out" data-event-click="zoom_out" data-attrif-disabled="!can_zoom_out" aria-label="Zoom out"/>
+        <button variant="ghost" class="editor-zoom" data-event-click="zoom_fit" title="Fit the whole timeline">{{zoom_text}}</button>
+        <button variant="icon" icon="zoom-in" data-event-click="zoom_in" data-attrif-disabled="!can_zoom_in" aria-label="Zoom in" data-shortcut="Ctrl+Scroll"/>
+      </div>
+      <div class="editor-lanes">
+        <div id="labels" class="editor-labels">
+          <div data-for="lane : lanes"><div class="editor-label" data-attr-data-track="lane.track" data-attr-data-colour="lane.colour" data-class-editor-label--quiet="lane.quiet" data-style-top="lane.top + 'px'" data-style-height="lane.height + 'px'"><span class="editor-label__mark"></span><span class="editor-label__name"><span class="ellipsis" data-attr-title="lane.name">{{lane.name}}</span><span class="editor-label__more ellipsis" data-if="lane.more != ''">{{lane.more}}</span></span><button variant="icon" data-if="lane.track == -1 &amp;&amp; has_audio" data-attr-icon="tracks_open ? 'chevron-down' : 'chevron-right'" data-event-click="toggle_tracks" data-attr-title="tracks_open ? 'Show the audio in the video row' : 'Show a row for each audio track'" data-attr-aria-label="tracks_open ? 'Collapse audio tracks' : 'Expand audio tracks'" data-attr-aria-expanded="tracks_open ? 'true' : 'false'"/></div></div>
+          <div class="editor-labels__edge editor-labels__edge--top"></div>
+          <div class="editor-labels__edge editor-labels__edge--bottom"></div>
+        </div>
+        <shard-timeline id="timeline"/>
+        <div class="editor-lanes__status" data-if="status != ''">{{status}}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip editor-tip" data-if="tip != ''" data-style-left="tip_x + 'px'" data-style-top="tip_y + 'px'">{{tip}}</div>
+
+</div>

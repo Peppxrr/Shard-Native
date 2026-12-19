@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Shard
+Comment=Records games and saves the last moments as clips
+Icon=com.shard.app
+Exec=shard
+StartupWMClass=com.shard.app
+Categories=AudioVideo;Recorder;

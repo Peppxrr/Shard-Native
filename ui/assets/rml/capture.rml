@@ -1,0 +1,86 @@
+<shard-bar><h1 class="bar-title">Capture</h1></shard-bar>
+<div class="page-scroll" data-model="capture">
+  <div class="capture-primary" data-shard-slot="capture-primary">
+    <div class="session">
+      <div class="session__who" data-shard-component="capture-hero">
+        <div class="game-icon session__icon">
+          <shard-image data-if="icon != ''" data-attr-src="icon"/>
+          <shard-icon data-if="icon == ''" data-attr-name="kind == 'monitor' ? 'monitor' : 'box'"/>
+        </div>
+        <div class="grow">
+          <h1 class="ellipsis">{{name}}</h1>
+          <div class="session__line">
+            <span class="dim">{{detail}}</span>
+            <span class="session__losing" data-shard-component="perf-hint" data-attr-data-shard-state="hint_cause" data-if="hint != ''" data-attr-title="hint_detail">{{hint}}</span>
+          </div>
+        </div>
+      </div>
+      <div class="session__actions" data-shard-slot="capture-actions">
+        <shard-segmented data-value="seconds" aria-label="Clip length">
+          <div data-for="preset : presets"><button data-attr-value="preset.seconds">{{preset.label}}</button></div>
+        </shard-segmented>
+        <div class="session__buttons">
+          <button class="session__save" variant="primary" icon="save" data-shard-component="capture-button" data-attr-data-shard-state="saving ? 'saving' : 'ready'" data-attrif-disabled="!can_save" data-attrif-loading="saving" data-event-click="save">Save clip</button>
+          <button variant="default" data-attr-icon="recording ? 'stop' : 'disc'" data-shard-component="record-button" data-class-btn--recording="recording" data-attr-data-shard-state="recording ? 'recording' : 'idle'" data-attrif-disabled="!can_record" data-event-click="record"><span>{{recording ? 'Stop ' + record_time : 'Record'}}</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="buffer" class="buffer" tabindex="0" role="slider" data-class-buffer--empty="!buffering">
+      <div class="buffer__track">
+        <div class="buffer__filled" data-style-width="filled + '%'"></div>
+        <div data-for="mark : marks"><div class="buffer__tick" data-style-left="mark.at + '%'" data-if="mark.inner"></div></div>
+        <div data-for="loss : losses"><div class="buffer__loss" data-style-left="loss.at + '%'" data-style-width="loss.width + '%'" data-attr-title="loss.text"></div></div>
+        <div class="buffer__clip" data-if="buffering" data-style-width="clip_width + '%'"></div>
+        <div class="buffer__label" data-if="buffering" data-class-buffer__label--outside="label_outside" data-style-right="label_right + '%'">
+          <div class="buffer__name">{{clip_label}}</div>
+          <div class="buffer__size">{{clip_size}}</div>
+        </div>
+        <div class="buffer__idle" data-if="!buffering">{{idle_text}}</div>
+      </div>
+      <div class="buffer__axis">
+        <div data-for="mark : marks"><span data-attr-data-edge="mark.edge" data-style-left="mark.at + '%'" data-if="mark.visible">{{mark.label}}</span></div>
+      </div>
+    </div>
+    <div class="notices" data-if="notices.size &gt; 0">
+      <div data-for="notice : notices"><div class="notice" data-attrif-data-warning="notice.warning" data-attr-data-shard-component="notice.component" data-attr-title="notice.detail"><shard-icon data-attr-name="notice.warning ? 'warning' : 'info'"/><span class="grow">{{notice.text}}</span></div></div>
+    </div>
+  </div>
+  <div class="capture-lower">
+    <section id="recent" class="recent" data-shard-slot="capture-recent">
+      <div class="facts__title"><h2>Recent clips</h2><button class="link" data-shard-nav="library">Open library</button></div>
+      <div class="clips" data-if="clips.size &gt; 0">
+        <div data-for="clip : clips"><div class="clip" data-shard-component="clip" data-attr-data-source="clip.kind" data-attr-data-favorite="clip.favorite ? 'true' : 'false'" data-style-width="card_width">
+          <button class="clip__thumb" data-style-height="thumb_height" data-shard-slot="clip-thumbnail" data-event-click="open_clip(clip.id)" data-attr-title="clip.title">
+            <div class="clip__placeholder" data-shard-slot="clip-placeholder" data-if="clip.thumb == ''"><shard-icon name="film"/></div>
+            <shard-image data-shard-slot="clip-image" data-if="clip.thumb != ''" data-attr-src="clip.thumb"/>
+            <span class="clip__badge clip__source" data-shard-slot="clip-source" data-if="clip.badge != ''">{{clip.badge}}</span>
+            <span class="clip__corner">
+              <span class="clip__badge clip__lag" data-shard-slot="clip-lag" data-if="clip.lag != ''" data-attr-data-shard-state="clip.cause" data-attr-title="clip.lag"><shard-icon name="warning"/></span>
+              <span class="clip__badge clip__duration" data-shard-slot="clip-duration">{{clip.duration}}</span>
+            </span>
+            <span class="clip__star" data-if="clip.favorite"><shard-icon name="star-filled"/></span>
+          </button>
+          <div class="clip__title ellipsis" data-shard-slot="clip-title">{{clip.title}}</div>
+          <div class="clip__meta ellipsis">{{clip.meta}}</div>
+        </div></div>
+      </div>
+      <p class="dim" data-if="clips.size == 0">{{empty_text}}</p>
+    </section>
+    <aside class="capture-facts" data-shard-slot="capture-summary" data-shard-component="utility-rail">
+      <section class="capture-shortcuts">
+        <div class="facts__title"><h2>Shortcuts</h2><button class="link" data-event-click="settings('hotkeys')">Change</button></div>
+        <div class="fact" data-for="key : hotkeys"><span class="fact__name">{{key.label}}</span><shard-keys data-if="key.keys != ''" data-attr-keys="key.keys"/><span class="fact__value dim" data-if="key.keys == ''">Not set</span></div>
+        <p class="dim" data-if="hotkeys.size == 0">No shortcuts set</p>
+      </section>
+      <section>
+        <div class="facts__title"><h2>Video</h2><button class="link" data-event-click="settings('video')">Change</button></div>
+        <div class="fact" data-for="fact : video"><span class="fact__name">{{fact.name}}</span><span class="fact__value ellipsis">{{fact.value}}</span></div>
+      </section>
+      <section data-shard-component="storage-summary" data-attr-data-shard-state="storage_state">
+        <div class="facts__title"><h2>Storage</h2><button class="link" data-event-click="settings('storage')">Change</button></div>
+        <div class="fact" data-for="fact : storage"><span class="fact__name">{{fact.name}}</span><span class="fact__value ellipsis">{{fact.value}}</span></div>
+        <div class="storage-note" data-shard-slot="storage-notice" role="status" data-if="storage_notice != ''"><p>{{storage_notice}}</p><button id="clean-up" variant="default" class="btn--small" data-if="can_clean" data-attrif-loading="cleaning" data-event-click="clean_up">Clean up now</button></div>
+      </section>
+    </aside>
+  </div>
+</div>

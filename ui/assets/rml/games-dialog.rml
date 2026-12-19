@@ -1,0 +1,36 @@
+<div id="game-dialog" class="modal__content game-dialog" data-model="game_dialog">
+  <div data-shard-slot="modal-body">
+    <div class="game-dialog__find">
+      <shard-search id="program-search" placeholder="Search running programs" aria-label="Search running programs"/>
+      <button id="program-refresh" variant="icon" icon="refresh-cw" data-event-click="refresh" aria-label="Refresh"/>
+    </div>
+    <div id="program-list" class="game-dialog__list">
+      <div data-for="program : programs">
+        <button class="program" data-attr-data-exe="program.exe" data-attr-aria-pressed="program.picked ? 'true' : 'false'" data-event-click="pick(program.exe)">
+          <div class="game-icon"><shard-image data-if="program.icon != ''" data-attr-src="program.icon"/><shard-icon name="app" data-if="program.icon == ''"/></div>
+          <div class="program__text">
+            <div class="program__title ellipsis">{{program.title}}</div>
+            <div class="program__exe ellipsis" data-if="program.title != program.exe">{{program.exe}}</div>
+          </div>
+          <shard-icon name="check" class="program__check"/>
+        </button>
+      </div>
+      <p class="game-dialog__none" data-if="none != ''">{{none}}</p>
+    </div>
+    <div class="form-row" data-if="named">
+      <label for="game-name">Name</label>
+      <input id="game-name" type="text" maxlength="120"/>
+    </div>
+    <div class="form-row">
+      <label for="game-programs">{{named ? 'Program' : 'Program to exclude'}}</label>
+      <input id="game-programs" type="text" data-attr-placeholder="example"/>
+      <p class="form-hint">{{named ? 'The game itself, not its launcher. Separate several with commas.' : 'Separate several with commas.'}}</p>
+    </div>
+    <p id="game-error" class="form-error" data-if="error != ''">{{error}}</p>
+  </div>
+  <footer data-shard-slot="modal-footer">
+    <button id="game-remove" variant="ghost" class="game-dialog__remove" data-if="editing" data-event-click="remove" data-attrif-disabled="saving" title="Take the game off the list. Shard may still detect it by itself.">Remove</button>
+    <button id="game-cancel" variant="default" data-attrif-disabled="saving" data-close>Cancel</button>
+    <button id="game-save" variant="primary" data-default data-event-click="save" data-attrif-disabled="!ready" data-attrif-loading="saving">{{save_text}}</button>
+  </footer>
+</div>

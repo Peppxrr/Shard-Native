@@ -1,0 +1,436 @@
+<div class="settings" data-model="settings">
+  <shard-bar>
+    <h1 class="bar-title">Settings</h1>
+    <div class="bar-tools" data-min="200" data-shard-slot="settings-search"><shard-search id="settings-search" data-value="query" placeholder="Search settings" aria-label="Search settings"/></div>
+  </shard-bar>
+  <div class="settings__body">
+    <nav id="settings-nav" class="settings__nav" data-shard-slot="settings-navigation" aria-label="Settings sections">
+      <button class="settings__nav-item" data-section="appearance"><shard-icon name="paintbrush"/><span>Appearance</span></button>
+      <button class="settings__nav-item" data-section="capture"><shard-icon name="video"/><span>Capture</span></button>
+      <button class="settings__nav-item" data-section="video"><shard-icon name="monitor"/><span>Video</span></button>
+      <button class="settings__nav-item" data-section="export"><shard-icon name="export"/><span>Export</span></button>
+      <button class="settings__nav-item" data-section="audio"><shard-icon name="volume-2"/><span>Audio</span></button>
+      <button class="settings__nav-item" data-section="hotkeys"><shard-icon name="key"/><span>Shortcuts</span></button>
+      <button class="settings__nav-item" data-section="storage"><shard-icon name="hard-drive"/><span>Storage</span></button>
+      <button class="settings__nav-item" data-section="app"><shard-icon name="power"/><span>App</span></button>
+    </nav>
+    <div class="settings__main">
+      <div id="settings-scroll" class="page-scroll settings__content" data-shard-slot="settings-content">
+
+        <section class="settings-section" data-section="appearance" data-shard-component="theme-picker">
+          <h1>Appearance</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card" data-span="9" data-shard-span="full" data-keywords="app theme colors dark light built-in custom">
+              <div class="card__head" data-shard-slot="card-header">
+                <h2 class="card__title">Theme</h2>
+                <shard-search id="theme-search" data-shard-slot="theme-search" data-if="custom_themes" data-value="theme_query" placeholder="Search themes" aria-label="Search themes"/>
+              </div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row row--block">
+                  <div class="themes" data-shard-slot="custom-theme-list" role="radiogroup" aria-label="Theme">
+                    <div class="themes__item" data-for="theme : themes"><button class="theme" role="radio" data-attr-aria-checked="theme.chosen ? 'true' : 'false'" data-attr-data-theme-id="theme.id" data-attrif-disabled="theme.error != ''" data-event-click="choose_theme(theme.id)">
+                      <div class="theme__picture" data-style-background-color="theme.bg0" data-style-border-color="theme.stroke">
+                        <div class="theme__side" data-style-background-color="theme.bg1" data-style-border-right-color="theme.stroke">
+                          <div class="theme__line" data-style-background-color="theme.fg"></div>
+                          <div class="theme__line theme__line--open" data-style-background-color="theme.bg3"></div>
+                          <div class="theme__line theme__line--short" data-style-background-color="theme.fg3"></div>
+                          <div class="theme__line theme__line--short" data-style-background-color="theme.fg3"></div>
+                          <div class="theme__save" data-style-background-color="theme.accent"></div>
+                        </div>
+                        <div class="theme__page">
+                          <div class="theme__title" data-style-background-color="theme.fg"></div>
+                          <div class="theme__clips">
+                            <div class="theme__clip" data-style-background-color="theme.bg3"></div>
+                            <div class="theme__clip" data-style-background-color="theme.bg3"></div>
+                            <div class="theme__clip" data-style-background-color="theme.bg3"></div>
+                          </div>
+                          <div class="theme__text" data-style-background-color="theme.fg3"></div>
+                        </div>
+                      </div>
+                      <div class="theme__name ellipsis">{{theme.name}}</div>
+                      <div class="theme__about" data-class-theme__about--error="theme.error != ''" data-attr-title="theme.error">{{theme.error != '' ? theme.error : theme.about}}</div>
+                    </button></div>
+                  </div>
+                  <p class="dim" data-if="themes.size == 0">No matching themes</p>
+                </div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-if="theme_options.size &gt; 0" data-keywords="theme options color">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">{{theme_name}} options</h2><button variant="ghost" class="btn--small" data-event-click="reset_theme">Reset options</button></div>
+              <div id="theme-options" class="card__body" data-shard-slot="card-body">
+                <div data-for="option : theme_options"><div class="row">
+                  <div class="row__text"><div class="row__label">{{option.name}}</div><p data-if="option.about != ''">{{option.about}}</p></div>
+                  <shard-switch data-if="option.type == 'boolean'" data-attr-data-option="option.key" data-attrif-checked="option.on" data-attr-aria-label="option.name"/>
+                  <div class="row__control" data-if="option.type == 'range'"><shard-slider class="row__slider" data-attr-data-option="option.key" data-attr-min="option.least" data-attr-max="option.most" data-attr-step="option.step" data-attr-value="option.value" data-attr-aria-label="option.name"/><span class="row__amount">{{option.text}}</span></div>
+                  <button class="color-button" data-if="option.type == 'color'" data-attr-data-color="option.key" data-attr-aria-label="option.name"><span class="color-button__swatch" data-style-background-color="option.color"></span><span class="mono">{{option.value}}</span></button>
+                  <shard-select data-if="option.type == 'select'" data-attr-data-option="option.key" data-attr-value="option.value" data-attr-aria-label="option.name"><div class="options" data-for="choice : option.choices"><option data-attr-value="choice.value">{{choice.label}}</option></div></shard-select>
+                </div></div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-if="theme_drops.size &gt; 0" data-keywords="theme report">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Parts of {{theme_name}} that look different here</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div data-for="drop : theme_drops"><div class="row"><div class="row__text"><div class="row__label">{{drop.what}}</div><p>{{drop.why}}</p></div><span class="mono dim">{{drop.where}}</span></div></div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-if="theme_folder != ''" data-keywords="custom theme create css folder reload">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Your own themes</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row">
+                  <div class="row__text"><div class="row__label">Themes folder</div><p class="ellipsis" data-attr-title="theme_folder">{{theme_folder}}</p></div>
+                  <div class="row__control"><button variant="icon" icon="refresh-cw" title="Reload themes" data-event-click="reload_themes"/><button variant="default" data-event-click="open_themes">Open folder</button></div>
+                </div>
+                <div class="row"><div class="row__text"><div class="row__label">Add a theme</div><p>Put a .css file, or a folder with a theme.css, in the themes folder. A theme.json adds options. Changes show up by themselves. Only use themes you trust.</p></div></div>
+                <p class="row__problem" data-if="theme_error != ''">{{theme_error}}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="capture">
+          <h1>Capture</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Source</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row row--block" data-keywords="mode screen">
+                  <shard-choices id="set-mode" data-value="mode" aria-label="What to capture">
+                    <button value="auto"><h3>Auto</h3><p>Follows games, then returns to the desktop</p></button>
+                    <button value="screen"><h3>Desktop</h3><p>Always captures the chosen display</p></button>
+                    <button value="game"><h3>Game only</h3><p>Never captures the desktop</p></button>
+                  </shard-choices>
+                </div>
+                <div class="row" data-keywords="monitor screen desktop">
+                  <div class="row__text"><div class="row__label">Display</div><p>{{mode == 'game' ? 'Not used while only games are captured' : 'For desktop capture and the fallback in Auto'}}</p></div>
+                  <shard-select id="set-monitor" class="row__wide" data-value="monitor" data-attrif-disabled="mode == 'game' || monitors.size == 0" placeholder="Finding displays" aria-label="Display"><div class="options" data-for="m : monitors"><option data-attr-value="m.value">{{m.label}}</option></div></shard-select>
+                </div>
+                <div class="row" data-if="linux" data-keywords="vkcapture obs_vkcapture steam proton vulkan linux">
+                  <div class="row__text"><label for="set-vkcapture">Game capture for all Vulkan/Proton games</label><p>For games started after your next login. OpenGL games and games in a Flatpak are not covered. For a single Steam game, add OBS_VKCAPTURE=1 %command% to its launch options instead.</p><p data-if="vkcapture_active">Active in this session</p></div>
+                  <shard-switch id="set-vkcapture" data-checked="vkcapture"/>
+                </div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-keywords="replay history">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Replay buffer</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row" data-keywords="duration seconds minutes">
+                  <div class="row__text"><div class="row__label">Length</div><p>How far back a clip can reach. Moves with the memory limit.</p></div>
+                  <shard-duration id="set-length" data-value="replay_seconds" data-attr-min="replay_least" max="2147483647" aria-label="Replay buffer length"/>
+                </div>
+                <div class="row" data-keywords="ram mb">
+                  <div class="row__text"><div class="row__label">Memory limit</div><p>Follows the length at your video and audio quality</p></div>
+                  <shard-number id="set-memory" data-value="replay_mb" min="256" max="2147483647" step="1" suffix="MB" aria-label="Replay buffer memory limit"/>
+                </div>
+                <div class="row" data-keywords="inactive grace seconds minutes automatic recording">
+                  <div class="row__text"><div class="row__label">Stop delay</div><p>Keeps the buffer, and an automatic recording, this long after the last game closes</p></div>
+                  <shard-duration id="set-delay" data-value="stop_delay" min="0" max="2147483647" aria-label="Stop delay"/>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="video">
+          <h1>Video</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card" data-keywords="recording preset">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Quality</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row row--block" data-keywords="resolution bitrate">
+                  <shard-choices id="set-quality" data-value="quality" aria-label="Recording quality">
+                    <button value="low"><h3>Low</h3><p>Up to 720p and 30 fps, 4 Mbps</p></button>
+                    <button value="medium"><h3>Medium</h3><p>Native size, 8 Mbps</p></button>
+                    <button value="high"><h3>High</h3><p>Native size, 16 Mbps</p></button>
+                    <button value="custom"><h3>Custom</h3><p>Set each value</p></button>
+                  </shard-choices>
+                </div>
+                <div class="row" data-if="quality == 'custom'" data-keywords="width height size">
+                  <div class="row__text"><div class="row__label">Maximum resolution</div><p>Fits inside and keeps the shape of the source</p></div>
+                  <div class="row__control row__control--top"><shard-number id="set-width" class="row__size" data-value="width" min="320" max="8192" step="2" aria-label="Video width"/><span class="row__times">×</span><shard-number id="set-height" class="row__size" data-value="height" min="240" max="8192" step="2" aria-label="Video height"/></div>
+                </div>
+                <div class="row" data-if="quality == 'custom'" data-keywords="mbps size">
+                  <div class="row__text"><div class="row__label">Bitrate</div><p>More keeps more detail and needs more space</p></div>
+                  <shard-number id="set-bitrate" data-value="bitrate" min="0.1" max="200" step="0.1" suffix="Mbps" aria-label="Video bitrate"/>
+                </div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Motion</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row" data-keywords="fps motion 30 60 120">
+                  <div class="row__text"><div class="row__label">Frame rate</div><p data-if="quality == 'low'">Low quality records at 30 fps at most</p></div>
+                  <span class="row__value" data-if="quality == 'low'">{{low_fps}} fps</span>
+                  <shard-segmented id="set-fps-choice" data-if="quality != 'low'" data-value="fps_choice" aria-label="Frame rate"><button value="30">30</button><button value="60">60</button><button value="120">120</button><button value="other">Other</button></shard-segmented>
+                </div>
+                <div class="row" data-if="quality != 'low' &amp;&amp; fps_choice == 'other'" data-keywords="fps">
+                  <div class="row__text"><div class="row__label">Custom frame rate</div></div>
+                  <shard-number id="set-fps" data-value="fps" min="15" max="240" step="1" suffix="fps" aria-label="Custom frame rate"/>
+                </div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Processing</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row" data-keywords="encoding compression gpu cpu h264 hevc av1 nvenc amf quick sync vaapi x264">
+                  <div class="row__text"><div class="row__label">Encoder</div><p>{{encoder_about}}</p></div>
+                  <shard-select id="set-encoder" class="row__wide" data-value="encoder" aria-label="Video encoder"><div class="options" data-for="e : encoders"><option data-attr-value="e.value">{{e.label}}</option></div></shard-select>
+                </div>
+                <div class="row" data-if="encoder == 'obs_x264'" data-keywords="cpu x264">
+                  <div class="row__text"><div class="row__label">Processor preset</div><p>Slower presets look better at the same size and need more processor time</p></div>
+                  <shard-select id="set-x264" data-value="x264_preset" aria-label="Processor preset"><option value="ultrafast">Ultrafast</option><option value="superfast">Superfast</option><option value="veryfast">Veryfast</option><option value="faster">Faster</option><option value="fast">Fast</option><option value="medium">Medium</option><option value="slow">Slow</option></shard-select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="export">
+          <h1>Export</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card" data-keywords="sharing defaults">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">File</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row" data-keywords="target mb file size">
+                  <div class="row__text"><div class="row__label">Size limit</div><p>The editor can change this for each export</p></div>
+                  <shard-number id="set-target" data-value="export_mb" min="1" max="100" step="1" suffix="MB" aria-label="Export size limit"/>
+                </div>
+                <div class="row" data-keywords="original 1080p 720p 480p 360p">
+                  <div class="row__text"><div class="row__label">Resolution</div><p>Can end up smaller to stay under the size limit</p></div>
+                  <shard-select id="set-export-resolution" data-value="export_resolution" aria-label="Export resolution"><option value="source">Original</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="480p">480p</option><option value="360p">360p</option></shard-select>
+                </div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Processing</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row" data-keywords="encoding sharing gpu cpu h264 hevc av1">
+                  <div class="row__text"><div class="row__label">Encoder</div><p>{{export_encoder == 'auto' ? 'H.264 on the graphics card, or on the processor if that fails' : 'Only encoders that work on this PC are listed'}}</p></div>
+                  <shard-select id="set-export-encoder" class="row__wide" data-value="export_encoder" aria-label="Export encoder"><div class="options" data-for="e : export_encoders"><option data-attr-value="e.value">{{e.label}}</option></div></shard-select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="audio">
+          <h1>Audio</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card" data-span="2" data-keywords="recording desktop speakers microphone application device volume gain boost isolate separate track voicemeeter app">
+              <div class="card__head" data-shard-slot="card-header">
+                <h2 class="card__title">Recorded sources</h2>
+                <button variant="default" id="add-source" class="btn--small" icon="plus">Add source</button>
+              </div>
+              <div id="sources" class="card__body" data-shard-slot="card-body">
+                <div data-shard-slot="audio-source-list" data-if="sources.size &gt; 0">
+                  <div data-for="source, i : sources"><div class="row source" data-shard-component="audio-source" data-attr-data-kind="source.kind" data-attr-data-shard-state="source.enabled ? 'on' : 'off'" data-attr-data-index="i">
+                    <div class="source__icon audio-source__kind" data-attr-data-shard-state="source.icon != '' ? 'image' : 'fallback'"><shard-image data-if="source.icon != ''" data-attr-src="source.icon"/><shard-icon data-if="source.icon == ''" data-attr-name="source.kind == 'input' ? 'mic' : source.kind == 'process' ? 'box' : 'volume-2'"/></div>
+                    <div class="source__fields">
+                      <div class="source__who">
+                        <div class="source__kind">{{source.label}}<span class="source__mark" data-if="source.voicemeeter">Voicemeeter</span></div>
+                        <shard-select class="source__device" data-if="source.kind != 'process'" data-field="device" data-attr-value="source.device" data-attr-aria-label="source.label + ' device'"><div class="options" data-for="d : source.devices"><option data-attr-value="d.value">{{d.label}}</option></div></shard-select>
+                        <div class="source__app" data-if="source.kind == 'process'"><input type="text" data-field="app" data-attr-value="source.app" placeholder="Search for a program" aria-label="Program"/><button class="source__pick" variant="icon" icon="chevron-down" aria-label="Choose a running program" data-field="pick"/></div>
+                      </div>
+                      <div class="source__volume" data-attr-title="source.gain &gt; 1 ? 'Louder than the original. Double-click for 100%.' : 'Double-click for 100%'"><shard-slider data-field="gain" min="0" max="2" step="0.05" data-attr-value="source.gain" data-class-slider--boosted="source.gain &gt; 1" data-attr-aria-label="source.label + ' volume'"/><span class="row__amount" data-class-row__amount--boosted="source.gain &gt; 1">{{source.percent}}</span></div>
+                    </div>
+                    <shard-switch data-field="enabled" data-attrif-checked="source.enabled" data-attr-aria-label="'Record ' + source.label"/>
+                    <button variant="icon" icon="more" aria-label="More" data-field="more"/>
+                  </div></div>
+                </div>
+                <div class="row" data-if="sources.size == 0"><div class="row__text"><div class="row__label">Default desktop audio</div><p>Everything you hear is recorded. Add sources to choose what is recorded instead.</p></div></div>
+                <div class="row row--note" data-if="sources.size &gt; 0"><p>Each source gets its own track. With every source turned off, clips have no sound. Turning a source on or off applies at once.</p></div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-keywords="clip saved sound notification cue">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Clip sound</h2></div>
+              <div class="card__body" data-shard-slot="card-body"><div data-shard-component="clip-sound" data-attr-data-shard-state="clip_sound ? 'on' : 'off'">
+                <div class="row" data-shard-slot="clip-sound-toggle">
+                  <div class="row__text"><label for="set-sound">Play a sound when a clip is saved</label></div>
+                  <shard-switch id="set-sound" data-checked="clip_sound"/>
+                </div>
+                <div class="row" data-keywords="file custom wav mp3 ogg flac m4a preview">
+                  <div class="row__text"><div class="row__label">Sound</div><p class="ellipsis" data-attr-title="sound_path">{{sound_name}}</p></div>
+                  <div class="row__control"><button variant="icon" icon="play" title="Play" data-event-click="play_sound"/><button variant="icon" icon="rotate-ccw" title="Use the built-in sound" data-if="sound_path != ''" data-event-click="default_sound"/><button variant="default" data-event-click="pick_sound">Choose</button></div>
+                </div>
+                <div class="row">
+                  <div class="row__text"><div class="row__label">Volume</div></div>
+                  <div class="row__control" title="Double-click for 100%"><shard-slider id="set-sound-volume" class="row__slider" data-value="sound_volume" min="0" max="1" step="0.01" aria-label="Clip sound volume"/><span class="row__amount">{{sound_percent}}</span></div>
+                </div>
+                <p class="row__problem" data-if="sound_error != ''">{{sound_error}}</p>
+              </div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="hotkeys">
+          <h1>Shortcuts</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card" data-span="2" data-keywords="hotkeys key binding accelerator save clip length recording">
+              <div class="card__head" data-shard-slot="card-header">
+                <h2 class="card__title">Keyboard shortcuts</h2>
+                <button variant="default" id="add-shortcut" class="btn--small" icon="plus" data-event-click="add_shortcut">Add shortcut</button>
+              </div>
+              <div id="shortcuts" class="card__body" data-shard-slot="card-body">
+                <div class="notice" data-kind="warn" data-shard-component="hotkeys-elevated-notice" data-if="elevated != ''"><shard-icon name="warning"/><span class="grow">{{elevated}}</span></div>
+                <div data-for="key, i : shortcuts"><div class="row shortcut" data-attr-data-index="i">
+                  <div class="shortcut__fields">
+                    <input type="text" class="shortcut__name" data-field="name" data-attr-value="key.name" placeholder="Name" aria-label="Name"/>
+                    <div class="shortcut__how">
+                      <shard-select class="shortcut__action" data-field="action" data-attr-value="key.action" aria-label="Action"><option value="save_clip">Save the last</option><option value="toggle_record">Start or stop recording</option></shard-select>
+                      <shard-duration class="shortcut__length" data-if="key.action == 'save_clip'" data-field="length" data-attr-value="key.seconds" min="1" max="2147483647" aria-label="Clip length"/>
+                    </div>
+                    <button class="shortcut__keys" data-field="keys" data-class-shortcut__keys--open="key.capturing" data-attrif-data-invalid="key.error != ''" data-attr-aria-label="'Keys for ' + key.name"><shard-keys data-if="!key.capturing &amp;&amp; key.keys != ''" data-attr-keys="key.keys"/><span data-if="key.capturing || key.keys == ''">{{key.capturing ? key.prompt : 'Set keys'}}</span></button>
+                    <p class="row__problem" data-if="key.error != ''">{{key.error}}</p>
+                  </div>
+                  <button variant="icon" icon="more" aria-label="More" data-field="more"/>
+                </div></div>
+                <div class="row" data-if="shortcuts.size == 0"><div class="row__text"><div class="row__label">No shortcuts</div><p>Add one to save clips or record from any program.</p></div></div>
+                <div class="row row--note" data-if="shortcuts.size &gt; 0"><p>Click the keys to change them. Escape cancels.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="storage">
+          <h1>Storage</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card" data-keywords="clip location path directory">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Location</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row" data-keywords="change default">
+                  <div class="row__text"><div class="row__label">{{custom_folder ? 'Clips folder' : 'Clips folder (default)'}}</div><p class="ellipsis" data-attr-title="clips_folder">{{clips_folder}}</p></div>
+                  <div class="row__control"><button variant="icon" icon="rotate-ccw" title="Use the default folder" data-if="custom_folder" data-event-click="default_folder"/><button variant="default" id="pick-folder" data-event-click="pick_folder">Change</button></div>
+                </div>
+                <p class="row__problem" data-if="folder_error != ''">{{folder_error}}</p>
+                <div class="row row--note"><p>Clips, recordings and exports are saved here. Existing clips stay where they are and stay in the library.</p></div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-keywords="storage space disk free delete oldest clips">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Automatic cleanup</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row row--block">
+                  <div class="usage" data-shard-component="storage-summary" data-attr-data-shard-state="storage_state">
+                    <div class="usage__line" data-shard-slot="storage-usage"><span>{{storage_used}}</span><span class="dim" data-if="storage_kept != ''" title="Favorites, recordings and large videos">{{storage_kept}}</span></div>
+                    <shard-meter data-if="storage_limited" data-attr-value="storage_percent"/>
+                    <div class="usage__notice" data-shard-slot="storage-notice" data-if="storage_notice != ''"><span class="grow">{{storage_notice}}</span><button id="clean-up" variant="danger" class="btn--small" data-if="can_clean" data-attrif-loading="cleaning" data-event-click="clean_up">Clean up now</button></div>
+                    <p class="row__problem" data-if="storage_error != ''">{{storage_error}}</p>
+                  </div>
+                </div>
+                <div class="row" data-shard-slot="storage-cleanup-toggle" data-keywords="auto off">
+                  <div class="row__text"><label for="set-cleanup">Delete the oldest clips over a limit</label></div>
+                  <shard-switch id="set-cleanup" data-checked="cleanup"/>
+                </div>
+                <div class="row" data-if="cleanup" data-keywords="size target gb">
+                  <div class="row__text"><div class="row__label">Keep clips under</div></div>
+                  <shard-number id="set-limit" data-value="limit_gb" min="1" max="1000" step="1" suffix="GB" aria-label="Keep clips under"/>
+                </div>
+                <div class="row" data-if="cleanup" data-keywords="editor exports">
+                  <div class="row__text"><label for="set-edited">Include edited clips</label><p>Exports from the editor can be deleted too</p></div>
+                  <shard-switch id="set-edited" data-checked="delete_edited"/>
+                </div>
+                <div class="row row--note" data-if="cleanup"><p>Favorites, recordings and videos over {{large_video}} are never deleted. New clips are kept for at least a day.</p></div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-shard-slot="storage-import" data-keywords="import medal folder library">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Import from Medal</h2></div>
+              <div class="card__body" data-shard-slot="card-body"><div data-shard-component="medal-import" data-attr-data-shard-state="import_state">
+                <div data-shard-slot="import-options">
+                  <div class="row"><div class="row__text"><div class="row__label">Clips</div><p>Keeps the game and the date from Medal</p></div><button variant="default" id="import-clips" data-attrif-disabled="import_state == 'importing'" data-event-click="import_clips">Choose folder</button></div>
+                  <div class="row"><div class="row__text"><div class="row__label">Editor exports</div><p>Added as edited clips without a game</p></div><button variant="default" data-attrif-disabled="import_state == 'importing'" data-event-click="import_edits">Choose folder</button></div>
+                </div>
+                <div class="row row--block" data-shard-slot="import-progress" data-if="import_state == 'importing'">
+                  <div class="usage__line"><span class="grow ellipsis">{{import_text}}</span><button variant="default" class="btn--small" data-if="import_running" data-event-click="cancel_import">Cancel</button></div>
+                  <shard-meter plain data-if="import_running" data-attr-value="import_percent"/>
+                  <p class="ellipsis dim" data-if="import_name != ''">{{import_name}}</p>
+                </div>
+                <div class="row row--block" data-shard-slot="import-result" data-if="import_result != ''">
+                  <div class="usage__line"><span class="grow">{{import_result}}</span><button variant="ghost" class="btn--small" data-if="import_errors.size &gt; 0" data-event-click="toggle_import_errors">{{import_errors_open ? 'Hide errors' : 'Show errors'}}</button></div>
+                  <div class="import-errors" data-if="import_errors_open"><div data-for="line : import_errors"><p>{{line}}</p></div></div>
+                </div>
+                <p class="row__problem" data-shard-slot="import-error" data-if="import_error != ''">{{import_error}}</p>
+                <div class="row row--note" data-shard-slot="import-description"><p>MP4 files are copied into the library. The originals stay in place, and files imported before are skipped.</p></div>
+              </div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-section" data-section="app">
+          <h1>App</h1>
+          <div class="groups" data-shard-slot="settings-section-layout">
+            <div class="card" data-shard-component="card">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">General</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row" data-keywords="clip saved notification style overlay system windows off popup">
+                  <div class="row__text"><div class="row__label">Saved clip notification</div><p>{{notifications == 'overlay' ? 'A short popup in the corner of the screen' : notifications == 'windows' ? 'A system notification while Shard is hidden' : 'Clips are saved without a message'}}</p></div>
+                  <shard-segmented id="set-notifications" data-value="notifications" aria-label="Saved clip notification"><button value="overlay">Overlay</button><button value="windows">System</button><button value="off">Off</button></shard-segmented>
+                </div>
+                <div class="row" data-keywords="startup sign in login launch start with windows boot">
+                  <div class="row__text"><label for="set-startup">{{linux ? 'Launch at login' : 'Start with Windows'}}</label><p>Applies at once</p></div>
+                  <shard-switch id="set-startup" data-attrif-checked="startup"/>
+                </div>
+                <div class="row" data-keywords="background system tray minimize">
+                  <div class="row__text"><label for="set-tray">Keep running when closed</label><p>Closing the window keeps capturing in the tray</p></div>
+                  <shard-switch id="set-tray" data-checked="tray"/>
+                </div>
+                <div class="row" data-keywords="performance gpu restart">
+                  <div class="row__text"><label for="set-acceleration">Hardware acceleration</label><p>Draws the app on the graphics card. Changing this restarts Shard.</p></div>
+                  <shard-switch id="set-acceleration" data-attrif-checked="acceleration"/>
+                </div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-keywords="performance diagnostics">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Recording performance</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div data-shard-component="recording-priority" data-attr-data-shard-state="priority_state">
+                  <div class="row row--top" data-keywords="gpu lag administrator uac smooth hags">
+                    <div class="row__text">
+                      <label for="set-priority">Recording priority</label>
+                      <p>Gives recording GPU time ahead of the game, and lets shortcuts work in games that run as administrator. Applies at once.</p>
+                      <p data-shard-slot="priority-warning">When the GPU is fully loaded, games can run slightly slower.</p>
+                      <p class="strong" data-shard-slot="priority-status" data-if="priority_status != ''">{{priority_status}}</p>
+                      <p data-shard-slot="priority-hags" data-if="priority_hags != ''">{{priority_hags}}</p>
+                      <p class="warn" data-shard-slot="priority-message" data-if="priority_message != ''">{{priority_message}}</p>
+                      <button variant="default" id="priority-again" class="btn--small" data-if="priority_stale" data-event-click="priority_again">Turn on again</button>
+                    </div>
+                    <shard-switch id="set-priority" data-attrif-checked="priority" data-attrif-disabled="!priority_ready"/>
+                  </div>
+                </div>
+                <div class="row" data-shard-slot="diagnostics-export" data-keywords="bug report zip logs troubleshooting">
+                  <div class="row__text"><div class="row__label">Diagnostics</div><p>One .zip with the capture log, frame times and system details for a bug report. Nothing is uploaded.</p><p class="strong" data-if="diagnostics_saved != ''">Saved {{diagnostics_saved}}</p><p class="warn" data-if="diagnostics_error != ''">{{diagnostics_error}}</p></div>
+                  <button variant="default" id="export-diagnostics" data-attrif-loading="diagnostics_busy" data-event-click="export_diagnostics">Export</button>
+                </div>
+                <div class="row" data-keywords="advanced diagnostics logs troubleshooting">
+                  <div class="row__text"><label for="set-console">Developer console</label><p>Adds a button to the sidebar that opens the live log</p></div>
+                  <shard-switch id="set-console" data-checked="console"/>
+                </div>
+              </div>
+            </div>
+            <div class="card" data-shard-component="card" data-keywords="updates version download install check">
+              <div class="card__head" data-shard-slot="card-header"><h2 class="card__title">Updates</h2></div>
+              <div class="card__body" data-shard-slot="card-body">
+                <div class="row update">
+                  <div class="row__text"><div class="row__label">{{update.title}}</div><p>{{update.versions}}</p><p data-if="update.message != ''" data-class-danger="update.error">{{update.message}}</p></div>
+                  <div class="update__buttons" data-if="update.buttons.size &gt; 0"><div data-for="button, i : update.buttons"><button variant="default" data-class-btn--primary="button.primary" data-attrif-disabled="!button.enabled" data-attrif-loading="button.busy" data-event-click="update(i)">{{button.label}}</button></div></div>
+                </div>
+                <div class="row row--block" data-if="update.downloading">
+                  <div class="usage__line"><span class="grow">{{update.download_title}}</span><span>{{update.percent_text}}</span></div>
+                  <shard-meter plain data-attr-value="update.percent"/>
+                  <p class="dim usage__below">{{update.amount}}</p>
+                </div>
+                <div class="row row--block" data-if="update_notes.size &gt; 0"><div class="row__label">Release notes</div><div data-for="line : update_notes"><p class="update__note">{{line}}</p></div></div>
+                <div class="row row--note" data-if="update.hint != ''"><p>{{update.hint}}</p></div>
+                <div class="row row--note" data-if="update.schedule != ''"><p>{{update.schedule}}</p></div>
+                <div class="row row--note"><p>Icons by Feather (MIT) and Lucide (ISC). Their licenses come with the app.</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <p class="empty" data-shard-slot="settings-search-results" data-if="nothing_found">Nothing matches “{{query}}”</p>
+      </div>
+      <div class="save-bar" data-bottom-bar data-if="dirty">
+        <span class="save-bar__text">{{save_text}}</span>
+        <button variant="default" id="discard" data-attrif-disabled="saving" data-event-click="discard">Discard</button>
+        <button id="save" variant="primary" data-attrif-disabled="invalid" data-attrif-loading="saving" data-event-click="save">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>

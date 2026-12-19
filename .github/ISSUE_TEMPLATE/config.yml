@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/Peppxrr/Shard-Native/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: The old Electron app (0.1.x)
+    url: https://github.com/Peppxrr/Shard
+    about: It gets no more updates. The native app replaces it.

@@ -1,0 +1,58 @@
+<div class="page" data-model="gallery">
+<shard-bar><h1 class="bar-title">Gallery</h1><shard-tabs class="bar-tabs" data-value="tab"><button value="all">Controls</button><button value="grid">Grid <span>{{items}}</span></button><button value="list">List</button></shard-tabs>
+<div class="bar-tools" data-min="300"><shard-search class="g-search" data-value="filter" placeholder="Search"/><shard-select data-value="choice" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="large">Largest</option></shard-select></div></shard-bar>
+<shard-grid id="grid" data-if="tab != 'all'" data-attr-mode="tab == 'list' ? 'list' : 'grid'" ratio="0.5625" caption="44"/>
+<div class="page-scroll" data-if="tab == 'all'">
+<div class="g-grid">
+  <section class="g-part"><h2>Buttons</h2>
+    <div class="g-row"><button id="add" variant="primary" data-event-click="add">Added {{count}}</button><button variant="default" icon="folder">Open folder</button><button variant="ghost">Cancel</button><button variant="danger" icon="trash-2">Delete</button></div>
+    <div class="g-row"><button variant="primary" disabled>Primary</button><button variant="default" disabled>Default</button><button variant="ghost" disabled>Ghost</button><button variant="danger" disabled>Delete</button></div>
+    <div class="g-row"><button id="load" variant="primary" icon="save" data-attrif-loading="loading">Save clip</button><button variant="default" loading>Loading</button><button variant="default" class="btn--small">Small</button></div>
+    <div class="g-row"><button variant="icon" icon="star" aria-label="Favorite"/><button variant="icon" icon="volume-2" aria-label="Mute" aria-pressed="true"/><button variant="icon" icon="trash-2" aria-label="Delete" disabled/>
+      <div class="split"><button variant="primary">Save last 1m</button><button id="split" variant="primary" icon="chevron-down" aria-label="Choose the length"/></div>
+      <button id="more" variant="icon" icon="more" aria-label="More"/></div>
+  </section>
+  <section class="g-part"><h2>Choosing</h2>
+    <div class="g-row"><shard-segmented id="length" data-value="seconds" aria-label="Clip length"><div data-for="preset : presets"><button data-attr-value="preset">{{preset}}s</button></div></shard-segmented>
+      <shard-segmented value="a" disabled><button value="a">One</button><button value="b">Two</button></shard-segmented></div>
+    <div class="g-row"><shard-select id="select" class="g-wide" data-value="choice" aria-label="Order"><option value="new">Newest</option><option value="old">Oldest</option><option value="large">Largest</option><option value="long" disabled>Longest</option><option value="name" icon="film">A name that is much too long for this control</option></shard-select>
+      <shard-select placeholder="Choose a display"/><shard-select value="1" disabled><option value="1">Disabled</option></shard-select></div>
+    <div class="g-row"><shard-switch id="switch" data-checked="on" aria-label="Sound"/><label for="switch">Play a sound</label><shard-switch/><shard-switch checked disabled/><shard-switch disabled/></div>
+    <div class="g-row"><shard-choices class="grow" data-value="source"><button value="auto"><h3>Auto</h3><p>Follows games, then returns to the desktop.</p></button><button value="desktop"><h3>Desktop</h3><p>Always captures the chosen display.</p></button><button value="game"><h3>Game only</h3><p>Never captures the desktop.</p></button></shard-choices></div>
+  </section>
+  <section class="g-part"><h2>Values</h2>
+    <div class="g-row"><shard-slider id="volume" data-value="volume" aria-label="Volume"/><shard-number id="volume-number" data-value="volume" min="0" max="100" suffix="%"/></div>
+    <div class="g-row"><shard-slider class="g-amber" value="120" max="200" step="5"/><shard-slider value="30" disabled/></div>
+    <div class="g-row"><shard-number id="memory" data-value="memory" min="128" max="16384" step="128" suffix="MB"/><shard-duration id="duration" data-value="seconds" min="5" max="3600"/><shard-number value="60" suffix="fps" disabled/></div>
+    <div class="g-row"><input class="g-text" type="text" data-value="filter"/><input class="g-text" type="text" placeholder="Placeholder"/><input class="g-text" type="text" value="Disabled" disabled/></div>
+    <div class="g-row"><shard-meter value="40"/><shard-meter value="80"/><shard-meter value="95"/><shard-meter value="60" plain/></div>
+  </section>
+  <section class="g-part"><h2>Messages</h2>
+    <div class="notice"><shard-icon name="info"/><span class="grow">Game capture is not available for this game, the window is captured instead.</span><button class="link">Why</button></div>
+    <div class="notice" data-kind="warn"><shard-icon name="warning"/><span class="grow">The game runs as administrator. Restart Shard as administrator to capture it.</span></div>
+    <div class="notice" data-kind="danger"><shard-icon name="warning"/><span class="grow">Shard could not save the clip: the disk is full.</span></div>
+    <div class="g-row"><shard-keys keys="ctrl+shift+f8"/><shard-keys keys="Space"/><shard-keys keys="Ctrl++"/></div>
+    <div class="g-row"><button id="dialog" variant="default">Dialog</button><button id="confirm" variant="default">Confirm</button><button id="unsaved" variant="default">Three answers</button><button id="toast" variant="default">Toasts</button><button variant="default" title="Saves everything on this page" data-shortcut="ctrl+s">Tooltip</button></div>
+    <div class="empty"><p>No clips match the search.</p><button variant="default">Clear filters</button></div>
+  </section>
+</div>
+<div class="g-grid">
+  <div class="g-card"><h2>Surfaces</h2>
+    <div class="g-row"><div class="g-box g-border"></div><div class="g-box g-shadow"></div><div class="g-box g-circle"></div><div class="g-box g-corners"></div></div>
+    <div class="g-row"><div class="g-box g-linear"></div><div class="g-box g-radial"></div><div class="g-box g-conic"></div><div class="g-box g-rotate"></div></div>
+  </div>
+  <div class="g-card"><h2>Filters and clipping</h2>
+    <div class="g-row"><div class="g-box g-linear g-blur"></div><div class="g-box g-linear g-gray"></div><div class="g-box g-linear g-faded"></div><div class="g-box g-linear g-drop"></div></div>
+    <div class="g-row"><div class="g-clip"><div class="g-inner"></div></div><div class="g-clip g-mask"><div class="g-inner"></div></div><div class="g-backdrop g-linear"><div class="g-glass"></div></div></div>
+  </div>
+  <div class="g-card" data-size-container><h2>Text</h2>
+    <p class="g-ellipsis">One line that is too long for its box ends in an ellipsis instead of wrapping onto the next line.</p>
+    <p>Longer text wraps. The quick brown fox jumps over the lazy dog, twice if it has to.</p>
+    <p class="g-only-narrow">This card is narrow.</p>
+  </div>
+  <div class="g-card"><h2>Scrolling</h2>
+    <div class="g-scroll"><p>Row 1</p><p>Row 2</p><p>Row 3</p><p>Row 4</p><p>Row 5</p><p>Row 6</p><p>Row 7</p></div>
+  </div>
+</div>
+</div>
+</div>

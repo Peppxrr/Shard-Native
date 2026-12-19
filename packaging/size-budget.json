@@ -1,0 +1,14 @@
+{
+  "comment": "Upper limits in bytes. scripts/package.ps1 fails when a release file is larger. Raise a limit only on purpose, in the same change as the growth. The old Electron app (0.1.15 to 0.1.17) took 399.8 MB installed and its installer was about 112 MB.",
+  "windows": {
+    "appFolder": 100000000,
+    "installed": 140000000,
+    "setup": 45000000,
+    "portable": 45000000,
+    "fullPackage": 45000000
+  },
+  "linux": {
+    "appFolder": 60000000,
+    "appImage": 30000000
+  }
+}

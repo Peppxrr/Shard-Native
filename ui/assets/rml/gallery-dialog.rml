@@ -1,0 +1,9 @@
+<div data-shard-slot="modal-body">
+  <div class="form-row"><label for="gallery-name">Name</label><input id="gallery-name" type="text" value="Half-Life 2"/></div>
+  <div class="form-row"><label for="gallery-program">Program</label><shard-select id="gallery-program" value="hl2.exe"><option value="hl2.exe">hl2.exe</option><option value="portal2.exe">portal2.exe</option></shard-select></div>
+  <div class="form-row"><label for="gallery-memory">Memory limit</label><shard-number id="gallery-memory" value="2048" min="128" max="16384" suffix="MB"/></div>
+</div>
+<footer data-shard-slot="modal-footer">
+  <button variant="default" data-close>Cancel</button>
+  <button id="gallery-add" variant="primary" data-default>Add game</button>
+</footer>

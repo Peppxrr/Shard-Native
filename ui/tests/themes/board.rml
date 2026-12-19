@@ -1,0 +1,15 @@
+<shard-bar><h1 class="bar-title">Theme board</h1><shard-tabs class="bar-tabs" value="a"><button value="a">Selected</button><button value="b">Other</button></shard-tabs></shard-bar>
+<div class="page-scroll">
+<h2>Buttons</h2>
+<div style="display: flex; align-items: center; gap: 12dp; margin: 8dp 0 12dp;"><button variant="primary" icon="save">Save clip</button><button variant="default" icon="folder">Open folder</button><button variant="ghost">Cancel</button><button variant="danger">Delete</button><button variant="primary" disabled>Primary</button><button variant="default" disabled>Default</button><button variant="icon" icon="star"/><button variant="icon" icon="volume-2" aria-pressed="true"/></div>
+<h2>Choosing</h2>
+<div style="display: flex; align-items: center; gap: 12dp; margin: 8dp 0 12dp;"><shard-segmented value="b"><button value="a">30s</button><button value="b">1m</button><button value="c">2m</button></shard-segmented><shard-select id="board-select" value="a"><option value="a">Newest</option><option value="b">Oldest</option><option value="c" disabled>Largest</option></shard-select><shard-select value="a" disabled><option value="a">Disabled</option></shard-select><shard-switch checked/><shard-switch/><shard-switch checked disabled/></div>
+<h2>Values</h2>
+<div style="display: flex; align-items: center; gap: 12dp; margin: 8dp 0 12dp;"><shard-slider style="width: 180dp;" value="40"/><input style="width: 180dp;" type="text" value="Text"/><input style="width: 180dp;" type="text" placeholder="Placeholder"/><shard-number value="60" suffix="fps"/></div>
+<div style="display: flex; align-items: center; gap: 12dp; margin: 8dp 0 12dp;"><shard-meter style="width: 180dp;" value="40"/><shard-meter style="width: 180dp;" value="80"/><shard-meter style="width: 180dp;" value="95"/><shard-keys keys="ctrl+shift+f8"/></div>
+<h2>Messages</h2>
+<div class="notice"><shard-icon name="info"/><span class="grow">Game capture is not available for this game.</span><button class="link">Why</button></div>
+<div class="notice" data-kind="warn"><shard-icon name="warning"/><span class="grow">The game runs as administrator.</span></div>
+<div class="notice" data-kind="danger"><shard-icon name="warning"/><span class="grow">The disk is full.</span></div>
+<p>Text <span class="dim">and secondary text</span></p>
+</div>

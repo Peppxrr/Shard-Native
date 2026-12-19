@@ -1,0 +1,15 @@
+# The pages in the real shell with the sample services, without a window.
+foreach(name test_capture_page test_library_page test_games_page)
+  add_executable(${name} ${name}.cpp page_test.h)
+  target_include_directories(${name} PRIVATE "${CMAKE_SOURCE_DIR}/shared/tests")
+  target_link_libraries(${name} PRIVATE shard_ui_app shard_ui_editor)
+  # Also in a build whose app reads the assets next to itself (SHARD_UI_USE_SOURCE_ASSETS=OFF).
+  target_compile_definitions(${name} PRIVATE SHARD_TEST_ASSETS="${CMAKE_SOURCE_DIR}/ui/assets")
+  if(WIN32)
+    target_compile_definitions(${name} PRIVATE _CRT_SECURE_NO_WARNINGS NOMINMAX)
+  endif()
+  shard_enable_warnings(${name})
+  shard_copy_ffmpeg_runtime(${name})
+  add_test(NAME ${name} COMMAND ${name})
+  set_tests_properties(${name} PROPERTIES TIMEOUT 300)
+endforeach()

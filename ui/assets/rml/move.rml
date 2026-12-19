@@ -1,0 +1,39 @@
+<rml>
+<head>
+  <title>Shard</title>
+</head>
+<body data-model="move">
+  <div id="move">
+    <header class="move__top" data-app-region="drag">
+      <img src="../app-icons/icon-256.png"/>
+      <span>Shard</span>
+    </header>
+    <div class="move__panes" data-size-container>
+      <section class="move__text">
+        <h1>{{title}}</h1>
+        <p>{{text}}</p>
+        <p class="dim" data-if="hint != ''">{{hint}}</p>
+        <div class="move__actions" data-if="primary != ''">
+          <button variant="primary" data-event-click="press_primary">{{primary}}</button>
+          <button variant="default" data-if="secondary != ''" data-event-click="press_secondary">{{secondary}}</button>
+        </div>
+      </section>
+      <section class="move__steps">
+        <div class="move__step" data-for="step : steps" data-attr-data-state="step.state">
+          <div class="move__icon">
+            <shard-icon name="check" data-if="step.state == 'done'"/>
+            <shard-icon class="move__running" name="loader" data-if="step.state == 'running'"/>
+            <shard-icon name="warning" data-if="step.state == 'stuck'"/>
+          </div>
+          <span class="grow">{{step.name}}</span>
+        </div>
+      </section>
+    </div>
+    <div class="window-controls">
+      <button data-window-button="minimize" title="Minimize"><shard-icon name="window-minimize"/></button>
+      <button data-window-button="maximize"><shard-icon class="when-normal" name="window-maximize"/><shard-icon class="when-maximized" name="window-restore"/></button>
+      <button data-window-button="close" title="Close"><shard-icon name="window-close"/></button>
+    </div>
+  </div>
+</body>
+</rml>

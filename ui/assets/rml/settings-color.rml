@@ -1,0 +1,6 @@
+<div class="color-picker">
+  <div class="color-picker__row"><span id="color-sample" class="color-button__swatch"></span><input id="color-hex" type="text" class="mono" maxlength="7" aria-label="Color as hex code"/></div>
+  <div class="color-picker__row"><span class="color-picker__label">Hue</span><shard-slider id="color-hue" min="0" max="359" step="1" aria-label="Hue"/></div>
+  <div class="color-picker__row"><span class="color-picker__label">Saturation</span><shard-slider id="color-saturation" min="0" max="100" step="1" aria-label="Saturation"/></div>
+  <div class="color-picker__row"><span class="color-picker__label">Brightness</span><shard-slider id="color-value" min="0" max="100" step="1" aria-label="Brightness"/></div>
+</div>

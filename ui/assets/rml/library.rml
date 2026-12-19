@@ -1,0 +1,121 @@
+<div id="library" class="library" data-size-container data-model="library" data-attr-data-viewer="layout" data-attr-data-view="view">
+  <div data-shard-slot="library-header">
+    <shard-bar>
+      <h1 class="bar-title" data-shard-slot="library-heading">Library</h1>
+      <div class="bar-tabs" data-shard-slot="library-navigation">
+        <shard-tabs id="tabs" data-shard-component="library-filters" data-attr-value="tab" data-event-change="show_tab(ev.value)" aria-label="Clips to show">
+          <button value="all" data-source="all" data-shard-slot="library-source-filter" data-attr-aria-pressed="tab == 'all' ? 'true' : 'false'">All <span data-shard-slot="library-filter-count">{{count_all}}</span></button>
+          <button value="clip" data-source="clip" data-shard-slot="library-source-filter" data-attr-aria-pressed="tab == 'clip' ? 'true' : 'false'">Clips <span data-shard-slot="library-filter-count">{{count_clips}}</span></button>
+          <button value="recording" data-source="recording" data-shard-slot="library-source-filter" data-attr-aria-pressed="tab == 'recording' ? 'true' : 'false'">Recordings <span data-shard-slot="library-filter-count">{{count_recordings}}</span></button>
+          <button value="edited" data-source="edited" data-shard-slot="library-source-filter" data-attr-aria-pressed="tab == 'edited' ? 'true' : 'false'">Edits <span data-shard-slot="library-filter-count">{{count_edits}}</span></button>
+          <button value="favorites" data-source="favorites" data-shard-slot="library-source-filter" data-attr-aria-pressed="tab == 'favorites' ? 'true' : 'false'">Favorites <span data-shard-slot="library-filter-count">{{count_favorites}}</span></button>
+        </shard-tabs>
+      </div>
+      <div class="bar-tools" data-min="560" data-shard-slot="toolbar">
+        <div class="library-tools" data-if="selected &lt; 2">
+          <shard-search id="search" class="search" data-shard-slot="library-search" placeholder="Search by game, date or file name" data-attr-value="search" aria-label="Search clips"/>
+          <shard-select id="game" class="library-game" data-attr-value="game" data-event-change="set_game(ev.value)" aria-label="Game">
+            <option value="">All games</option>
+            <div data-for="name : games"><option data-attr-value="name">{{name}}</option></div>
+          </shard-select>
+          <shard-select id="sort" class="library-sort" data-attr-value="sort" data-event-change="set_sort(ev.value)" aria-label="Sort by">
+            <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="longest">Longest</option><option value="largest">Largest</option>
+            <option value="favorites">Favorites first</option><option value="game">Game</option><option value="name">Name</option>
+          </shard-select>
+          <shard-segmented id="view" class="library-view" data-shard-slot="library-header-actions" data-attr-value="view" data-event-change="set_view(ev.value)" aria-label="View">
+            <button value="grid" title="Grid" aria-label="Grid"><shard-icon name="grid"/></button>
+            <button value="list" title="List" aria-label="List"><shard-icon name="list"/></button>
+          </shard-segmented>
+        </div>
+        <div class="library-tools" data-if="selected &gt; 1">
+          <span class="library-selected ellipsis">{{selected_text}}</span>
+          <button id="selection-favorite" variant="default" data-attr-icon="selected_favorite ? 'star-filled' : 'star'" data-event-click="favorite_selected">{{selected_favorite ? 'Remove from favorites' : 'Favorite'}}</button>
+          <button id="selection-delete" variant="default" icon="trash-2" data-event-click="delete_selected" data-shortcut="Del" title="Delete the selected clips">Delete</button>
+          <button id="selection-clear" variant="ghost" data-event-click="clear_selection" data-shortcut="Esc" title="Select nothing">Clear</button>
+        </div>
+      </div>
+      <div class="library-back">
+        <button id="back" variant="ghost" icon="chevron-left" data-event-click="back" data-shortcut="Esc" title="Back to the library"><span>Back to library</span></button>
+        <button id="previous" variant="icon" icon="chevron-left" data-event-click="move(-1)" data-attrif-disabled="!has_previous" data-shortcut="Up" aria-label="Previous clip"/>
+        <button id="next" variant="icon" icon="chevron-right" data-event-click="move(1)" data-attrif-disabled="!has_next" data-shortcut="Down" aria-label="Next clip"/>
+        <span class="library-position">{{position_text}}</span>
+      </div>
+    </shard-bar>
+  </div>
+
+  <div id="library-body" class="library-body">
+    <div id="library-list" class="library-list" data-size-container data-shard-slot="library-results">
+      <div class="library-columns" data-if="view == 'list' &amp;&amp; listed &gt; 0">
+        <button class="library-column library-column--name" data-event-click="sort_by('name')" data-attr-data-sorted="sort == 'name' ? 'true' : 'false'"><span>Name</span><shard-icon name="chevron-down"/></button>
+        <div class="library-column clip__cell--type"><span>Type</span></div>
+        <button class="library-column clip__cell--game" data-event-click="sort_by('game')" data-attr-data-sorted="sort == 'game' ? 'true' : 'false'"><span>Game</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--date" data-event-click="sort_by('date')" data-attr-data-sorted="sort == 'newest' ? 'true' : sort == 'oldest' ? 'reverse' : 'false'"><span>Captured</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--length" data-event-click="sort_by('longest')" data-attr-data-sorted="sort == 'longest' ? 'true' : 'false'"><span>Length</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--size" data-event-click="sort_by('largest')" data-attr-data-sorted="sort == 'largest' ? 'true' : 'false'"><span>Size</span><shard-icon name="chevron-down"/></button>
+      </div>
+      <div class="library-clips">
+        <shard-grid id="clips" data-shard-slot="clip-grid" data-attr-mode="view" ratio="0.5625" caption="56" row="52" aria-label="Clips"/>
+        <div class="library-summary" data-if="listed &gt; 0" data-shard-slot="library-summary">{{summary}}</div>
+        <div class="library-empty empty" data-if="listed == 0" data-shard-component="empty" data-attr-data-shard-state="empty">
+          <p>{{empty_text}} <shard-keys data-if="empty_keys != ''" data-attr-keys="empty_keys"/><span data-if="empty_keys != ''">saves one.</span></p>
+          <button id="clear-filters" variant="default" data-if="empty == 'filtered'" data-event-click="clear_filters">Clear filters</button>
+          <button id="import" variant="default" data-if="empty == 'none'" data-event-click="import" data-attrif-loading="importing">Import from Medal</button>
+        </div>
+      </div>
+    </div>
+    <shard-splitter id="viewer-split" axis="x" title="Drag to resize. Double-click to reset."/>
+    <aside id="viewer" class="viewer" data-shard-component="modal" data-shard-modal="clip-viewer" aria-label="Clip">
+      <div class="viewer__panel" data-shard-slot="modal-panel">
+        <div class="viewer__layout" data-shard-component="clip-viewer" data-attr-data-source="viewer.source">
+          <div id="viewer-media" class="viewer__media" data-shard-slot="viewer-media"><shard-player id="viewer-player"/></div>
+          <div class="viewer__details" data-shard-slot="viewer-details">
+            <div class="viewer__head" data-shard-slot="modal-header">
+              <div class="viewer__heading" data-shard-slot="modal-heading"><div data-shard-slot="viewer-heading">
+                <h2 class="viewer__title ellipsis" data-shard-slot="modal-title" data-attr-title="viewer.file">{{viewer.title}}</h2>
+                <div class="viewer__sub ellipsis" data-shard-slot="modal-subtitle">{{viewer.subtitle}}</div>
+              </div></div>
+              <button id="viewer-favorite" variant="icon" class="viewer__star" data-attr-icon="viewer.favorite ? 'star-filled' : 'star'" data-attr-aria-pressed="viewer.favorite ? 'true' : 'false'" data-event-click="favorite" data-attr-aria-label="viewer.favorite ? 'Remove from favorites' : 'Favorite'" data-attr-title="viewer.favorite ? 'Remove from favorites' : 'Favorite. Keeps the clip from being deleted automatically.'"/>
+              <button id="viewer-expand" variant="icon" class="viewer__expand" data-attr-icon="layout == 'full' ? 'collapse' : 'expand'" data-event-click="expand" data-attr-aria-label="layout == 'full' ? 'Show beside the clips' : 'Use the whole page'" data-attr-title="layout == 'full' ? 'Show beside the clips' : 'Use the whole page'"/>
+              <button id="viewer-close" variant="icon" icon="x" class="viewer__close" data-event-click="close" data-shortcut="Esc" aria-label="Close"/>
+            </div>
+            <div class="viewer__body" data-shard-slot="modal-body">
+              <div class="viewer__actions" data-if="!viewer.confirming" data-shard-slot="viewer-actions">
+                <button id="viewer-edit" variant="primary" icon="scissors" data-event-click="edit">Edit</button>
+                <button id="viewer-export" variant="default" icon="export" data-if="!viewer.exporting" data-attrif-disabled="export_busy" data-event-click="export" title="Export the whole clip with the settings in Settings, Export">Export</button>
+                <button id="viewer-copy" variant="default" icon="copy" data-event-click="copy" data-shortcut="Ctrl+C" title="Copy the file">Copy file</button>
+                <span class="viewer__space"></span>
+                <button id="viewer-delete" variant="icon" icon="trash-2" class="viewer__delete" data-event-click="delete" data-shortcut="Del" aria-label="Delete"/>
+              </div>
+              <div class="viewer__actions" data-if="viewer.confirming" data-shard-slot="clip-delete-confirmation">
+                <span class="viewer__question">Delete this clip?</span>
+                <button id="viewer-delete-cancel" variant="default" data-event-click="delete_cancel" data-attrif-disabled="viewer.deleting">Cancel</button>
+                <button id="viewer-delete-confirm" variant="danger" data-event-click="delete_confirm" data-attrif-loading="viewer.deleting">Delete</button>
+              </div>
+              <div class="viewer__export" data-if="viewer.exporting">
+                <div class="viewer__export-text"><span class="ellipsis">{{export_text}}</span><button id="viewer-export-cancel" class="link" data-event-click="cancel_export">Cancel</button></div>
+                <shard-meter plain data-attr-value="export_percent"/>
+              </div>
+              <div class="notice" data-kind="danger" data-if="viewer.error != ''" data-shard-slot="viewer-error"><shard-icon name="warning"/><span class="grow">{{viewer.error}}</span></div>
+              <div class="viewer__facts" data-shard-slot="viewer-metadata">
+                <div class="fact" data-shard-slot="viewer-date"><span class="fact__name">Captured</span><span class="fact__value">{{viewer.date}}</span></div>
+                <div class="fact" data-shard-slot="viewer-duration"><span class="fact__name">Length</span><span class="fact__value">{{viewer.length}}</span></div>
+                <div class="fact" data-shard-slot="viewer-size"><span class="fact__name">Size</span><span class="fact__value">{{viewer.size}}</span></div>
+                <div class="fact" data-if="viewer.resolution != ''" data-shard-slot="viewer-resolution"><span class="fact__name">Resolution</span><span class="fact__value">{{viewer.resolution}}</span></div>
+                <div class="fact" data-if="viewer.fps != ''" data-shard-slot="viewer-framerate"><span class="fact__name">Frame rate</span><span class="fact__value">{{viewer.fps}}</span></div>
+                <div class="fact" data-if="viewer.lag != ''" data-shard-slot="clip-lag" data-attr-data-shard-state="viewer.lag_cause"><span class="fact__name">Dropped frames</span><span class="fact__value viewer__lag">{{viewer.lag}}</span></div>
+              </div>
+              <div class="viewer__file" data-shard-slot="viewer-file">
+                <div class="viewer__filename" data-shard-slot="viewer-filename">{{viewer.file}}</div>
+                <div class="viewer__links">
+                  <button id="viewer-rename" class="link" data-event-click="rename" data-shortcut="F2" title="Rename the file">Rename</button>
+                  <button id="viewer-folder" class="link" data-event-click="folder">Show in folder</button>
+                  <button id="viewer-open" class="link" data-event-click="open_externally">Open in default player</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

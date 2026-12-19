@@ -1,0 +1,86 @@
+{
+  "appearance": {
+    "theme": "  My Theme! "
+  },
+  "capture": {
+    "mode": "game",
+    "monitor": 1
+  },
+  "video": {
+    "encoder": "obs_nvenc_h264_tex",
+    "preset": "high",
+    "custom": false,
+    "bitrateKbps": 0,
+    "fps": 60,
+    "width": 2560,
+    "height": 1440,
+    "x264Preset": "veryfast"
+  },
+  "replay": {
+    "maxSeconds": 300,
+    "maxMb": 256
+  },
+  "game": {
+    "autoRecord": true,
+    "graceSeconds": 15,
+    "verboseDetection": true,
+    "gamesPath": "C:/old/games.json",
+    "launchers": []
+  },
+  "audio": {
+    "sources": [
+      {
+        "id": "default",
+        "name": "Desktop",
+        "kind": "output",
+        "gain": 1,
+        "enabled": true,
+        "excludeFromDesktop": true
+      },
+      {
+        "id": "",
+        "name": "Discord",
+        "kind": "process",
+        "window": "::discord.exe",
+        "gain": 0.8,
+        "enabled": true
+      }
+    ]
+  },
+  "storage": {
+    "autoCleanup": true,
+    "limitGb": 0,
+    "clipsDir": "D:/Clips",
+    "deleteEdited": false
+  },
+  "app": {
+    "notificationStyle": "overlay",
+    "startWithWindows": true,
+    "minimizeToTray": true,
+    "clipSound": true,
+    "developerConsole": false,
+    "recordingPriority": "yes",
+    "vkcaptureAllGames": 1
+  },
+  "export": {
+    "targetMb": 10,
+    "codec": "h265",
+    "resolution": "auto",
+    "audioBitrateKbps": 192
+  },
+  "hotkeys": [
+    {
+      "id": "save_60",
+      "label": "Save last minute",
+      "accelerator": "F8",
+      "action": "save_clip",
+      "durationSec": 600
+    },
+    {
+      "id": "record",
+      "label": "Toggle recording",
+      "accelerator": "F10",
+      "action": "toggle_record"
+    }
+  ]
+}

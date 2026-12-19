@@ -1,0 +1,46 @@
+<div class="console" data-model="console" data-shard-component="developer-console" data-shard-slot="console-shell" data-shard-state="ready" data-attr-data-stream-state="paused ? 'paused' : 'live'" data-attr-data-action-state="action">
+  <shard-bar data-shard-slot="console-header">
+    <h1 class="bar-title" data-shard-slot="console-identity"><span data-shard-slot="console-heading">Developer console</span></h1>
+    <div class="bar-tools console__tools" data-min="600" data-shard-slot="console-controls">
+      <shard-search id="console-search" data-shard-slot="console-search" data-value="text" placeholder="Search messages" aria-label="Search messages"/>
+      <div class="console__filters" data-shard-slot="console-filters">
+        <shard-select id="console-source" data-value="source" aria-label="Source"><option value="all">All sources</option><option value="core">Capture core</option><option value="core.stdout">Core stdout</option><option value="core.stderr">Core stderr</option><option value="app">App</option><option value="rpc">RPC</option><option value="event">Events</option><option value="updates">Updates</option></shard-select>
+        <shard-select id="console-severity" data-value="severity" aria-label="Severity"><option value="all">All severities</option><option value="error">Errors</option><option value="warn">Warnings</option><option value="info">Info</option><option value="debug">Debug</option></shard-select>
+      </div>
+      <div class="console__actions" data-shard-slot="console-actions" data-attr-data-shard-state="action">
+        <button id="console-pause" variant="icon" data-attr-icon="paused ? 'play' : 'pause'" data-attr-aria-pressed="paused ? 'true' : 'false'" data-attr-title="paused ? 'Resume' : 'Pause'" data-event-click="pause"/>
+        <button variant="icon" icon="copy" title="Copy matching messages" data-attrif-disabled="shown == 0" data-event-click="copy"/>
+        <button variant="icon" icon="trash-2" title="Clear the view" data-attrif-disabled="total == 0" data-event-click="clear"/>
+        <button class="console__export-icon" variant="icon" icon="export" title="Export session" data-attrif-loading="action == 'exporting'" data-event-click="export"/>
+        <button id="console-export" variant="default" data-attrif-loading="action == 'exporting'" data-event-click="export">Export session</button>
+      </div>
+    </div>
+  </shard-bar>
+  <div class="console__body" data-shard-slot="console-workspace">
+    <div class="console__main" data-shard-slot="console-results">
+      <div class="notice console__notice" data-shard-slot="console-overflow" data-if="notice != ''"><shard-icon name="info"/><span class="grow">{{notice}}</span></div>
+      <div class="log__head"><span class="log__time">Time</span><span class="log__severity">Severity</span><span class="log__source">Source</span><span class="log__message">Message</span></div>
+      <div class="console__frame">
+        <div id="console-list" class="log" data-shard-slot="console-list" aria-label="Console messages"><div id="console-space" class="log__space"></div></div>
+        <div class="empty console__empty" data-shard-slot="console-empty" data-if="shown == 0"><p>{{total == 0 ? 'No messages yet' : 'No messages match these filters'}}</p><button variant="default" data-if="total != 0" data-event-click="show_all">Show all messages</button></div>
+        <div class="console__latest" data-shard-slot="console-paging" data-if="!following &amp;&amp; shown != 0"><button id="console-latest" variant="default" data-event-click="latest">Jump to latest</button></div>
+      </div>
+      <div class="console__foot" data-shard-slot="console-footer">
+        <span class="console__counts" data-shard-slot="console-counts">{{counts}}</span>
+        <span class="console__live" data-shard-slot="console-live-state" data-attr-data-stream-state="paused ? 'paused' : 'live'" data-if="paused">{{live}}</span>
+        <span class="grow ellipsis" data-shard-slot="console-feedback" data-class-console__failed="failed" data-attr-title="feedback">{{feedback}}</span>
+        <span class="console__help" data-shard-slot="console-keyboard-help">Press / to search, Space to pause</span>
+        <label class="console__stats" for="console-stats">ring.stats</label>
+        <shard-switch id="console-stats" data-checked="stats"/>
+      </div>
+    </div>
+    <aside class="console__details" data-if="selected">
+      <div class="console__details-head">
+        <div class="grow"><div class="console__details-title" data-attr-data-severity="line_severity">{{line_name}}</div><div class="dim console__details-sub">{{line_time}}, {{line_source}}</div></div>
+        <button variant="icon" icon="copy" title="Copy this message" data-event-click="copy_line"/>
+        <button variant="icon" icon="x" title="Close" data-event-click="close_line"/>
+      </div>
+      <textarea id="console-text" class="console__text" aria-label="Message"></textarea>
+    </aside>
+  </div>
+</div>

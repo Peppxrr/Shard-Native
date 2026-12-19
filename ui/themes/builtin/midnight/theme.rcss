@@ -1,0 +1,14 @@
+/**
+ * @name Midnight
+ * @author Shard
+ * @version 2.0.0
+ * @description Deep blue surfaces with a cool accent.
+ */
+
+body {
+  --bg-0: #050a14; --bg-1: #0a1020; --bg-2: #0f1930; --bg-3: #16213f; --bg-4: #1e2b4d;
+  --stroke: #1a2640; --stroke-2: #24365a; --stroke-3: #324a78;
+  --fg: #e6edff; --fg-2: #aab9db; --fg-3: #7585ac; --fg-4: #536184;
+  --accent: #4f8cff; --accent-2: #6b7cff; --accent-ink: #060a14; --accent-soft: #4f8cff2e; --accent-softer: #4f8cff17;
+  --focus: #4f8cff;
+}

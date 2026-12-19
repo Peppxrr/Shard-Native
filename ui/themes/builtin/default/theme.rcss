@@ -1,0 +1,8 @@
+/**
+ * @name Default
+ * @author Shard
+ * @version 2.0.0
+ * @description Neutral dark surfaces with a blue accent.
+ */
+
+/* The values are in ui/assets/rcss/tokens.rcss: every theme starts from them. */

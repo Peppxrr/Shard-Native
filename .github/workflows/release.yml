@@ -1,0 +1,99 @@
+name: Release
+
+# A v<version> tag builds, tests and packs Shard and publishes everything as
+# one release: draft, upload, compare, publish. Running it again finishes a
+# draft but never touches a public release; fix a published build with a new
+# version. Started by hand it only builds and packs, also for a tag: every job
+# that leads to a release asks for the push of the tag itself.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: The tag fits VERSION and is not published yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 -I scripts/release.py preflight --tag "$GITHUB_REF_NAME"
+
+  build:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result != 'failure' }}
+    uses: ./.github/workflows/build.yml
+    with:
+      package: true
+      # The first release is for Windows only. For Linux as well: true here, and
+      # --linux built/linux/release for "assemble" below.
+      linux: false
+
+  assemble:
+    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          path: built
+      - name: One checked folder with every release file
+        run: |
+          python3 -I scripts/release.py assemble --out release --from built/windows/release | tee files.txt
+          {
+            echo "### Release files"
+            echo '```'
+            cat files.txt
+            echo '```'
+            echo "### Windows app folder"
+            echo '```'
+            jq '{appFolder, installed, setup, portable, fullPackage, deltaPackage, groups}' built/windows/size-report.json
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          cp built/windows/release-notes.md .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release
+          if-no-files-found: error
+          path: |
+            release
+            release-notes.md
+
+  publish:
+    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.assemble.result == 'success' }}
+    needs: assemble
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release
+          path: ready
+      - name: Draft, upload, compare, publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 -I scripts/release.py publish --tag "$GITHUB_REF_NAME" --folder ready/release --notes ready/release-notes.md

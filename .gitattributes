@@ -1,0 +1,7 @@
+# Shell scripts must keep LF endings, including in Windows checkouts copied to Linux.
+*.sh text eol=lf
+# Binary assets / vendor payloads are never line-ending converted.
+vendor/obs-hook-payload/** binary
+*.png binary
+*.ico binary
+*.wav binary

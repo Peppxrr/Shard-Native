@@ -1,0 +1,39 @@
+{
+  "name": "shard-native",
+  "version": "0.2.0",
+  "description": "Shard Native - native Windows/Linux game clipper (C++20 foundation)",
+  "dependencies": [
+    {
+      "name": "sdl3",
+      "default-features": false,
+      "features": [
+        {
+          "name": "dbus",
+          "platform": "linux"
+        },
+        {
+          "name": "wayland",
+          "platform": "linux"
+        },
+        {
+          "name": "x11",
+          "platform": "linux"
+        }
+      ]
+    },
+    {
+      "name": "rmlui",
+      "features": [
+        "freetype",
+        "svg"
+      ]
+    },
+    "freetype",
+    "nlohmann-json",
+    {
+      "name": "ixwebsocket",
+      "default-features": false
+    },
+    "sqlite3"
+  ]
+}

@@ -1,0 +1,164 @@
+name: Build
+
+# Builds, tests and stages Shard for both platforms. Called by ci.yml for every
+# change and by release.yml, which also packs the installers.
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: Pack the release files and upload them as artifacts
+        type: boolean
+        default: false
+      linux:
+        description: Build for Linux as well
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        # The scripts start Windows PowerShell; the PSModulePath of PowerShell 7
+        # would break its Get-FileHash.
+        shell: powershell
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Use the runner's vcpkg
+        run: |
+          "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "VCPKG_DEFAULT_BINARY_CACHE=$env:RUNNER_TEMP\vcpkg-cache" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\vcpkg-cache" | Out-Null
+      # A release is built from source only, not from what another run cached.
+      - if: ${{ !inputs.package }}
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}\vcpkg-cache
+          key: vcpkg-windows-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+      - name: Build, test and stage the package
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1 -Scope release
+      - name: Test the release script
+        run: python -I scripts/test_release.py
+
+      - if: inputs.package
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: "10.0.x"
+      - if: inputs.package
+        name: Fetch the previous package for the delta update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python -I scripts/release.py previous --channel win --out previous
+      - if: inputs.package
+        name: Pack the installer, portable zip and update packages
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-vpk.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $arguments = @("-OutDir", "dist/windows")
+          if (Test-Path previous/releases.win.json) { $arguments += @("-Previous", "previous") }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1 @arguments
+          exit $LASTEXITCODE
+      - if: inputs.package
+        name: Install, update and uninstall a test program
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-update-roundtrip.ps1 -Installer
+      - if: inputs.package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            dist/windows/release
+            dist/windows/release-notes.md
+            dist/windows/size-report.json
+      # After the upload, so that a trial build can be looked at anyway. A
+      # release stops here, because nothing is published from a failed build.
+      - if: inputs.package
+        name: The packed app can update itself
+        run: |
+          $zip = Get-ChildItem dist/windows/release -Filter "*-Portable.zip"
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath tmp/portable
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-updater.ps1 -App tmp/portable
+          exit $LASTEXITCODE
+      - if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: windows-logs
+          path: tmp/verify/
+
+  linux:
+    if: inputs.linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    # Fedora is the supported desktop; its FFmpeg comes from RPM Fusion. Both
+    # pins: docs/RELEASING.md, "Build machines".
+    container: fedora:44@sha256:15da97ed9aa94dd3d92c3925eb89520f6c80e07ea7ee24cba848d1f8b6912b3e
+    steps:
+      - name: Base tools and RPM Fusion
+        run: |
+          dnf install -y curl git gh tar xz findutils which python3 make jq
+          # This package brings the key that all others of RPM Fusion are
+          # checked with, so it is checked by its hash.
+          curl -fsSLo /tmp/rpmfusion.rpm https://download1.rpmfusion.org/free/fedora/updates/44/x86_64/r/rpmfusion-free-release-44-4.noarch.rpm
+          echo "0fcd3000f838678d9db51791cc8d92aca009b1b01d41a49b2f627535b5b1da08  /tmp/rpmfusion.rpm" | sha256sum -c -
+          dnf install -y /tmp/rpmfusion.rpm
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Build dependencies
+        run: bash scripts/linux/install-deps-fedora.sh
+      - name: Bootstrap vcpkg at the pinned baseline
+        run: |
+          # The checkout belongs to another user than the container's.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          baseline="$(jq -r '."default-registry".baseline' vcpkg-configuration.json)"
+          git init -q /opt/vcpkg
+          git -C /opt/vcpkg fetch -q --depth 1 https://github.com/microsoft/vcpkg "$baseline"
+          git -C /opt/vcpkg checkout -q FETCH_HEAD
+          /opt/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          mkdir -p /opt/vcpkg-cache
+          echo "VCPKG_ROOT=/opt/vcpkg" >>"$GITHUB_ENV"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=/opt/vcpkg-cache" >>"$GITHUB_ENV"
+      - if: ${{ !inputs.package }}
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: /opt/vcpkg-cache
+          key: vcpkg-fedora44-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+      - name: Build, test and stage the package
+        run: bash scripts/verify.sh release
+
+      - if: inputs.package
+        name: Fetch the previous package for the delta update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 -I scripts/release.py previous --channel linux --out previous
+      - if: inputs.package
+        name: Pack the AppImage and update packages
+        run: |
+          bash scripts/fetch-vpk.sh
+          arguments=(--out-dir dist/linux)
+          if [ -f previous/releases.linux.json ]; then arguments+=(--previous previous); fi
+          bash scripts/package.sh "${arguments[@]}"
+        shell: bash
+      - if: inputs.package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: linux
+          if-no-files-found: error
+          path: |
+            dist/linux/release
+            dist/linux/size-report.json
+      - if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: linux-logs
+          path: tmp/verify/

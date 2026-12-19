@@ -1,0 +1,63 @@
+{
+  "comment": "Every file of the Windows app folder and where it comes from. scripts/package.ps1 copies exactly these, refuses a missing one and fails when the staged folder holds anything else. Roots: build = the CMake build folder, repo = the checkout, vcpkg = vcpkg_installed/x64-windows/bin, ffmpeg = vendor/ffmpeg/bin, crt = the Visual C++ redistributable folder of the compiler, generated = written by the package script.",
+  "files": [
+    { "path": "shard.exe", "from": "build", "source": "ui/shard.exe" },
+    { "path": "shardcore.exe", "from": "build", "source": "core/shardcore.exe" },
+    { "path": "shard-export.exe", "from": "build", "source": "export/shard-export.exe" },
+
+    { "path": "SDL3.dll", "from": "vcpkg" },
+    { "path": "rmlui.dll", "from": "vcpkg" },
+    { "path": "lunasvg.dll", "from": "vcpkg" },
+    { "path": "plutovg.dll", "from": "vcpkg" },
+    { "path": "freetype.dll", "from": "vcpkg" },
+    { "path": "libpng16.dll", "from": "vcpkg" },
+    { "path": "libz.dll", "from": "vcpkg" },
+    { "path": "bz2.dll", "from": "vcpkg" },
+    { "path": "brotlidec.dll", "from": "vcpkg" },
+    { "path": "brotlicommon.dll", "from": "vcpkg" },
+    { "path": "sqlite3.dll", "from": "vcpkg" },
+
+    { "path": "avcodec-63.dll", "from": "ffmpeg" },
+    { "path": "avfilter-12.dll", "from": "ffmpeg" },
+    { "path": "avformat-63.dll", "from": "ffmpeg" },
+    { "path": "avutil-61.dll", "from": "ffmpeg" },
+    { "path": "swresample-7.dll", "from": "ffmpeg" },
+    { "path": "swscale-10.dll", "from": "ffmpeg" },
+    { "path": "FFmpeg-README.txt", "from": "ffmpeg", "source": "README.txt" },
+
+    { "path": "msvcp140.dll", "from": "crt" },
+    { "path": "vcruntime140.dll", "from": "crt" },
+    { "path": "vcruntime140_1.dll", "from": "crt" },
+
+    { "path": "obs-hook/graphics-hook32.dll", "from": "build", "source": "core/obs-hook/graphics-hook32.dll" },
+    { "path": "obs-hook/graphics-hook64.dll", "from": "build", "source": "core/obs-hook/graphics-hook64.dll" },
+    { "path": "obs-hook/inject-helper32.exe", "from": "build", "source": "core/obs-hook/inject-helper32.exe" },
+    { "path": "obs-hook/inject-helper64.exe", "from": "build", "source": "core/obs-hook/inject-helper64.exe" },
+    { "path": "obs-hook/manifest.json", "from": "build", "source": "core/obs-hook/manifest.json" },
+    { "path": "obs-hook/shard-vulkan32.json", "from": "build", "source": "core/obs-hook/shard-vulkan32.json" },
+    { "path": "obs-hook/shard-vulkan64.json", "from": "build", "source": "core/obs-hook/shard-vulkan64.json" },
+    { "path": "obs-hook/get-graphics-offsets32.exe", "from": "build", "source": "core/obs-hook/get-graphics-offsets32.exe" },
+    { "path": "obs-hook/get-graphics-offsets64.exe", "from": "build", "source": "core/obs-hook/get-graphics-offsets64.exe" },
+
+    { "path": "LICENSE", "from": "repo", "source": "LICENSE" },
+    { "path": "NOTICE", "from": "repo", "source": "NOTICE" },
+    { "path": "THIRD-PARTY-NOTICES.txt", "from": "generated" },
+    { "path": "assets/fonts/Inter-LICENSE.txt", "from": "repo", "source": "licenses/Inter-LICENSE.txt" }
+  ],
+  "folders": [
+    {
+      "path": "assets",
+      "from": "repo",
+      "source": "ui/assets",
+      "comment": "icons/upstream holds the original downloads and their source records; the app reads the copies in icons/.",
+      "exclude": ["icons/upstream/*"],
+      "extensions": [".rml", ".rcss", ".svg", ".png", ".ico", ".ttf", ".wav", ".json", ".txt", ".md"]
+    },
+    {
+      "path": "licenses",
+      "from": "repo",
+      "source": "licenses",
+      "extensions": [".txt"]
+    }
+  ]
+}

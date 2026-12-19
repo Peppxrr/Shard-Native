@@ -1,0 +1,185 @@
+/* The library: the clips on the left, the open clip beside them or in their
+   place. data-viewer is closed, docked or full. */
+.library { display: flex; flex-direction: column; width: 100%; height: 100%; }
+[data-hidden] { display: none; }
+
+/* --- bar ------------------------------------------------------------------- */
+.library-tools { display: flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
+.library-tools shard-search { flex: 1 1 0; min-width: 120dp; max-width: 420dp; }
+.library-tools .library-game { flex: 0 1 168dp; min-width: 96dp; }
+.library-game div { display: none; } /* around the options */
+.library-tools .library-sort { flex: 0 0 auto; width: 136dp; min-width: 0; }
+shard-bar[data-rows="2"] .library-tools shard-search, shard-bar[data-rows="3"] .library-tools shard-search { max-width: none; }
+.library-view .segment { width: 32dp; padding: 5dp 0; line-height: 16dp; text-align: center; }
+.library-view .segment shard-icon { width: 16dp; height: 16dp; }
+.library-selected { flex: 1 1 0; min-width: 0; color: var(--fg-2); }
+shard-bar[data-rows="1"] .library-selected { text-align: right; padding-right: var(--sp-2); }
+.library-back { display: none; align-items: center; height: var(--titlebar-h); margin-left: -8dp; }
+.library-back .btn { padding: 0 var(--sp-3) 0 var(--sp-2); }
+.library-position { padding-left: var(--sp-2); color: var(--fg-3); font-size: var(--fs-13); white-space: nowrap; }
+.library[data-viewer="full"] .library-back { display: flex; }
+.library[data-viewer="full"] .bar-title, .library[data-viewer="full"] .bar-tabs, .library[data-viewer="full"] .bar-tools { display: none; }
+
+/* --- clips ----------------------------------------------------------------- */
+.library-body { display: flex; flex: 1 1 0; min-height: 0; }
+.library-list { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; }
+.library-clips { display: flex; position: relative; flex: 1 1 0; min-height: 0; }
+.library-clips shard-grid { padding-top: 0; }
+.library-clips shard-grid[data-scrolls] { padding-right: 10dp; } /* and 14dp of scroll bar */
+.library-summary { position: absolute; right: var(--page-gutter); top: 0; z-index: 2; height: 40dp; color: var(--fg-3); font-size: var(--fs-13); line-height: 40dp; white-space: nowrap; pointer-events: none; }
+.library-empty { position: absolute; left: var(--page-gutter); right: var(--page-gutter); top: 30%; padding: 0; }
+.library-empty shard-keys { vertical-align: center; margin: 0 2dp; }
+.library-list[data-width="narrow"] shard-grid, .library-list[data-width="narrow"] .library-columns { padding-left: 16dp; padding-right: 16dp; }
+.library-list[data-width="narrow"] .library-summary { right: 16dp; }
+body[data-height="short"] .library-clips shard-grid { padding-bottom: var(--sp-3); }
+
+/* A card: the picture fills the cell above two lines of text. The selection
+   is a ring around the picture, which needs a little room above it. */
+.library .grid__cell.clip { border-radius: 0; background-color: transparent; box-shadow: none; }
+.library .clip .clip__thumb { position: absolute; left: 0; right: 0; top: 4dp; bottom: 52dp; width: auto; overflow: visible; drag: drag; }
+.library .clip .clip__thumb shard-image { border-radius: var(--r-md); }
+.library .clip .clip__badge { display: block; }
+.library .clip .clip__badge[data-hidden], .library .clip__placeholder[data-hidden] { display: none; }
+.library .clip__play, .library .clip__star { display: none; color: var(--media-badge-fg); }
+.library .clip__star { background-color: var(--media-badge-bg); }
+.library .clip__star:hover { background-color: #000000; color: var(--media-badge-fg); }
+/* Only the shadow sets it off from the picture. */
+.library .clip__play { position: absolute; left: 50%; top: 50%; width: 48dp; height: 48dp; margin: -24dp 0 0 -24dp; padding: 8dp; opacity: 0.9; filter: drop-shadow(#000000b3 0 1dp 5dp); }
+.library .clip__play:hover { background-color: transparent; color: var(--media-badge-fg); opacity: 1; }
+.library .clip__play shard-icon { width: 32dp; height: 32dp; }
+.library .clip__star { width: 28dp; height: 28dp; padding: 6dp; }
+.library .clip__star shard-icon { width: 16dp; height: 16dp; }
+.library .clip:hover .clip__play, .library .clip:hover .clip__star, .library .clip[data-favorite="true"] .clip__star { display: block; }
+.library .clip[data-favorite="true"] .clip__star { color: var(--favorite); }
+.library .clip__play, .library .clip__star, .library .clip__more { tab-index: none; }
+.library .clip[aria-selected="true"] .clip__thumb { box-shadow: var(--bg-0) 0 0 0 2dp, var(--accent) 0 0 0 4dp; }
+/* The ring is around the picture, not around the card as in other lists. */
+.library shard-grid:focus-visible .clip[data-active] { box-shadow: none; }
+.library shard-grid:focus-visible .clip[data-active] .clip__thumb { box-shadow: var(--bg-0) 0 0 0 2dp, var(--focus) 0 0 0 4dp; }
+
+.library .clip__details { position: absolute; left: 0; right: 0; bottom: 0; height: 44dp; }
+.library .clip__heading { display: flex; align-items: center; height: 22dp; }
+/* Only as wide as its text, because a double click on it renames the clip. */
+.library .clip__heading .clip__title { flex: 0 1 auto; min-width: 0; margin: 0; }
+.library .clip__heading .clip__title[data-hidden] { display: none; }
+.library .clip__heading .clip__actions { flex: 0 0 auto; margin-left: auto; }
+.library .clip__heading .clip__more { width: 24dp; height: 22dp; padding: 3dp 4dp; visibility: hidden; }
+/* The name as a text field. The text stays where it was. */
+.rename { flex: 1 1 0; min-width: 0; }
+.rename input.rename__input { display: block; width: 100%; height: 22dp; padding: 0 5dp; line-height: 20dp; border-color: var(--focus); }
+.rename input.rename__input[aria-invalid] { border-color: var(--danger); }
+.clip .rename { font-weight: 500; margin-left: -6dp; margin-right: var(--sp-1); }
+.rename__error { margin-top: 4dp; color: var(--danger); font-size: var(--fs-12); line-height: 16dp; font-weight: 400; }
+.rename__error[data-hidden] { display: none; }
+.library .clip:hover .clip__more, .library .clip[aria-selected="true"] .clip__more { visibility: visible; }
+.library .clip .clip__meta { display: flex; gap: 4dp; }
+.library .clip .clip__meta[data-hidden] { display: none; }
+.library .clip__what { flex: 0 1 auto; min-width: 0; }
+.library .clip__when { flex: 0 0 auto; white-space: nowrap; }
+.library .clip__error { color: var(--danger); font-size: var(--fs-12); line-height: 18dp; }
+.library .clip__file { display: none; }
+
+/* z-index: RmlUi does not notice by itself that an element added under the
+   mouse is positioned, and would draw it behind the picture. */
+.library .clip__confirm {
+  z-index: 0; display: flex; position: absolute; left: 0; right: 0; top: 4dp; bottom: 52dp; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--sp-2);
+  border-radius: var(--r-md); background-color: var(--overlay-bg); color: var(--media-badge-fg);
+}
+.library .clip__confirm span { flex: 0 0 100%; text-align: center; }
+
+/* A row of the list view. The same columns as in the header above it. */
+.library-columns { display: flex; flex: 0 0 auto; align-items: center; height: 36dp; padding: 0 var(--page-gutter); border-bottom: 1px var(--stroke); color: var(--fg-3); font-size: var(--fs-13); }
+.library-column { display: flex; flex: 0 0 auto; align-items: center; gap: 4dp; height: 100%; color: var(--fg-3); font-size: var(--fs-13); text-align: left; white-space: nowrap; }
+.library-column shard-icon { width: 14dp; height: 14dp; visibility: hidden; }
+.library-column:hover { color: var(--fg-2); }
+.library-column:focus-visible { box-shadow: var(--focus) 0 0 0 2dp inset; }
+.library-column[data-sorted="true"], .library-column[data-sorted="reverse"] { color: var(--fg); }
+.library-column[data-sorted="true"] shard-icon { visibility: visible; }
+.library-column[data-sorted="reverse"] shard-icon { visibility: visible; transform: rotate(180deg); }
+.library-column--name { flex: 1 1 0; min-width: 0; padding-left: 92dp; }
+.library .clip__cell--type { flex: 0 0 auto; width: 92dp; }
+.library .clip__cell--game { flex: 0 0 auto; width: 208dp; margin-right: 12dp; }
+.library .clip__cell--date { flex: 0 0 auto; width: 176dp; }
+.library .clip__cell--length { flex: 0 0 auto; width: 76dp; }
+.library .clip__cell--size { flex: 0 0 auto; width: 84dp; }
+.library-columns .clip__cell--size { width: 120dp; }
+
+.library .grid--list .grid__cell.clip { display: flex; align-items: center; border-bottom: 1px var(--stroke); }
+.library .grid--list .grid__cell.clip:hover { background-color: var(--bg-1); }
+.library .grid--list .grid__cell.clip[aria-selected="true"] { background-color: var(--accent-soft); }
+.library .grid--list:focus-visible .clip[data-active] { box-shadow: var(--focus) 0 0 0 2dp inset; }
+.library .grid--list .clip .clip__thumb, .library .grid--list .clip[aria-selected="true"] .clip__thumb, .library .grid--list:focus-visible .clip[data-active] .clip__thumb { box-shadow: none; }
+.library .grid--list .clip .clip__thumb { position: relative; flex: 0 0 auto; top: 0; bottom: 0; width: 72dp; height: 40dp; margin: 0 var(--sp-3) 0 var(--sp-2); border-radius: var(--r-xs); }
+.library .grid--list .clip .clip__thumb shard-image { border-radius: var(--r-xs); }
+.library .grid--list .clip__thumb .clip__source, .library .grid--list .clip__corner .clip__duration { display: none; }
+.library .grid--list .clip__corner { right: 2dp; bottom: 2dp; }
+.library .grid--list .clip__play { width: 28dp; height: 28dp; margin: -14dp 0 0 -14dp; padding: 5dp; }
+.library .grid--list .clip__play shard-icon { width: 18dp; height: 18dp; }
+.library .grid--list .clip__star { top: 2dp; right: 2dp; width: 18dp; height: 18dp; padding: 3dp; }
+.library .grid--list .clip__star shard-icon { width: 12dp; height: 12dp; }
+.library .grid--list .clip__details { position: relative; flex: 1 1 0; min-width: 0; height: auto; padding-right: var(--sp-3); }
+.library .grid--list .clip__details .clip__meta { display: none; }
+.library .clip__cell { color: var(--fg-2); font-size: var(--fs-13); white-space: nowrap; }
+.library .clip__cell--length, .library .clip__cell--size, .library .clip__cell--date { color: var(--fg-3); }
+.library .grid--list .clip__more { width: 32dp; height: 32dp; margin: 0 2dp; visibility: visible; }
+.library .grid--list .clip__confirm { left: auto; top: 0; bottom: 0; flex-wrap: nowrap; padding: 0 var(--sp-2) 0 var(--sp-4); border-radius: 0; background-color: var(--bg-2); color: var(--fg); }
+.library .grid--list .clip__confirm span { flex: 0 0 auto; padding-right: var(--sp-2); }
+/* Less room: first the kind goes, then the game moves under the name, and at
+   last only the date is left. */
+.library-list[data-columns="3"] .clip__cell--type,
+.library-list[data-columns="2"] .clip__cell--type, .library-list[data-columns="2"] .clip__cell--game,
+.library-list[data-columns="1"] .clip__cell--type, .library-list[data-columns="1"] .clip__cell--game,
+.library-list[data-columns="1"] .clip__cell--length, .library-list[data-columns="1"] .clip__cell--size { display: none; }
+.library-list[data-columns="2"] .grid--list .clip__details .clip__meta, .library-list[data-columns="1"] .grid--list .clip__details .clip__meta { display: flex; }
+.library-list[data-columns="1"] .clip__cell--date { width: 148dp; }
+.library-list[data-columns="1"] .library-columns .clip__cell--date { width: 184dp; }
+
+/* --- the open clip --------------------------------------------------------- */
+.library[data-viewer="closed"] .viewer, .library[data-viewer="closed"] #viewer-split,
+.library[data-viewer="full"] .library-list, .library[data-viewer="full"] #viewer-split { display: none; }
+.viewer { flex: 0 0 auto; width: 466dp; height: 100%; background-color: var(--bg-1); border-left: 1px var(--stroke); }
+.library[data-viewer="full"] .viewer { flex: 1 1 0; min-width: 0; border-left-width: 0; }
+.viewer__panel { width: 100%; height: 100%; }
+.viewer__layout { display: flex; flex-direction: column; width: 100%; height: 100%; }
+.viewer__media { display: flex; flex: 0 0 auto; width: 100%; }
+.viewer__media shard-player { flex: 1 1 0; min-width: 0; height: 100%; }
+.viewer__details { display: flex; flex: 1 1 0; min-height: 0; min-width: 0; flex-direction: column; border-top: 1px var(--stroke); }
+.viewer__head { display: flex; flex: 0 0 auto; align-items: flex-start; padding: var(--sp-4) var(--sp-2) 0 var(--sp-4); }
+.viewer__heading { flex: 1 1 0; min-width: 0; padding-right: var(--sp-2); }
+.viewer__title { font-size: var(--fs-15); line-height: 20dp; font-weight: 600; }
+.viewer__heading .rename { margin: -1dp 0 -1dp -6dp; }
+.viewer__file .rename { margin: -2dp 0 -2dp -6dp; }
+.viewer__heading .rename { font-weight: 600; }
+.viewer__heading .rename input.rename__input { font-size: var(--fs-15); }
+.viewer__file .rename input.rename__input { font-size: var(--fs-13); }
+.viewer__title[data-hidden], .viewer__filename[data-hidden] { display: none; }
+.viewer__sub { margin-top: 2dp; color: var(--fg-3); font-size: var(--fs-13); line-height: 18dp; }
+.viewer__head .icon-btn { margin-top: -6dp; }
+.viewer__head .viewer__star[aria-pressed="true"] { background-color: transparent; color: var(--favorite); }
+.viewer .viewer__body { display: block; flex: 1 1 0; padding: var(--sp-3) var(--sp-4) var(--sp-4); color: var(--fg); }
+.viewer__actions { display: flex; align-items: center; gap: var(--sp-2); min-height: 32dp; }
+.viewer__space { flex: 1 1 0; }
+.viewer__question { flex: 1 1 0; min-width: 0; }
+.viewer__delete:hover { color: var(--danger); }
+.viewer__export { margin-top: var(--sp-3); }
+.viewer__export-text { display: flex; align-items: center; gap: var(--sp-3); height: 24dp; margin-bottom: var(--sp-1); color: var(--fg-2); font-size: var(--fs-13); }
+.viewer__export-text span { flex: 1 1 0; min-width: 0; }
+.viewer__facts { margin-top: var(--sp-4); border-bottom: 1px var(--stroke); }
+.viewer__lag { color: var(--warn); }
+.viewer__file { padding-top: var(--sp-3); }
+.viewer__filename { color: var(--fg-2); font-size: var(--fs-13); line-height: 18dp; word-break: break-word; }
+.viewer__links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-1); }
+.viewer__links .link { line-height: 24dp; }
+
+/* The whole page. The bar has the way back, and a narrow page only this. */
+.library[data-viewer="full"] .viewer__close, .library[data-narrow] .viewer__expand { display: none; }
+/* Below the video the facts are in two columns, beside it in one. */
+.library[data-viewer="full"] .viewer__layout[data-side="false"] .viewer__facts { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.library[data-viewer="full"] .viewer__layout[data-side="false"] .fact { flex: 0 0 48%; }
+.library[data-viewer="full"] .viewer__layout[data-side="true"] { flex-direction: row; }
+.library[data-viewer="full"] .viewer__layout[data-side="true"] .viewer__media { flex: 1 1 0; min-width: 0; height: 100%; }
+.library[data-viewer="full"] .viewer__layout[data-side="true"] .viewer__details { flex: 0 0 auto; width: 400dp; border-top-width: 0; border-left: 1px var(--stroke); }
+
+.form-error { margin-top: var(--sp-1); color: var(--danger); font-size: var(--fs-12); line-height: 16dp; min-height: 16dp; }
+.modal__actions { display: flex; gap: var(--sp-2); }
+.field__box input[aria-invalid] { color: var(--danger); }

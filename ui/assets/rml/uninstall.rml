@@ -1,0 +1,39 @@
+<rml>
+<head>
+  <title>Uninstall Shard</title>
+</head>
+<body data-model="uninstall">
+  <div id="uninstall">
+    <header class="uninstall__top" data-app-region="drag">
+      <img src="../app-icons/icon-256.png"/>
+      <span>Shard</span>
+    </header>
+    <div class="uninstall__body">
+      <h1>Uninstall Shard</h1>
+      <p>Choose what happens to your files. They are in {{places}}.</p>
+      <shard-choices data-value="keep" data-attrif-disabled="working" aria-label="What to keep">
+        <button value="everything"><h3>Keep everything</h3><p>Clips, settings, themes and your game list stay for the next time you install Shard.</p></button>
+        <button value="clips"><h3>Keep only my clips</h3><p>Keeps {{clips}} with names and favorites. Deletes settings, themes and your game list.</p></button>
+        <button value="nothing"><h3>Delete everything</h3><p>Deletes {{clips}}, settings, themes and your game list for good, without the recycle bin.</p></button>
+      </shard-choices>
+      <p class="dim" data-if="elsewhere != ''">{{elsewhere}}</p>
+      <div class="uninstall__problem" data-if="problem != ''" role="alert">
+        <h3>{{problem}}</h3>
+        <p>{{problem_text}}</p>
+        <p class="uninstall__file" data-for="file : left">{{file}}</p>
+      </div>
+    </div>
+    <footer class="uninstall__actions">
+      <button id="uninstall-cancel" variant="default" data-attrif-disabled="working" data-event-click="cancel">Cancel</button>
+      <button id="uninstall-skip" variant="default" data-if="problem != '' &amp;&amp; can_skip" data-event-click="skip">Go on without</button>
+      <button id="uninstall-keep" variant="primary" data-if="keep == 'everything'" data-attrif-loading="working" data-event-click="uninstall">{{problem == '' ? 'Uninstall' : 'Try again'}}</button>
+      <button id="uninstall-delete" variant="danger" data-if="keep != 'everything'" data-attrif-loading="working" data-event-click="uninstall">{{problem == '' ? 'Uninstall and delete' : 'Try again'}}</button>
+    </footer>
+    <div class="window-controls">
+      <button data-window-button="minimize" title="Minimize"><shard-icon name="window-minimize"/></button>
+      <button data-window-button="maximize"><shard-icon class="when-normal" name="window-maximize"/><shard-icon class="when-maximized" name="window-restore"/></button>
+      <button data-window-button="close" title="Close"><shard-icon name="window-close"/></button>
+    </div>
+  </div>
+</body>
+</rml>

@@ -1,0 +1,239 @@
+// The layout of the Capture page. Every page's style sheet is loaded at once, so
+// this also notices when another page's rules reach this one.
+#include "page_test.h"
+
+#include "services/library_query.h"
+#include "shard/util/duration.h"
+
+#include <fstream>
+
+using namespace shard;
+using namespace shard::ui;
+using namespace pagetest;
+
+namespace {
+
+Rml::ElementList all(Runtime& ui, const std::string& selector)
+{
+  Rml::ElementList found, shown;
+  ui.document()->QuerySelectorAll(found, selector);
+  for (Rml::Element* e : found)
+    if (e->IsVisible(true))
+      shown.push_back(e);
+  return shown;
+}
+
+void testCards(Runtime& ui, float width)
+{
+  const auto page = dom::rectOf(uitest::find(ui, "#recent"));
+  const auto thumbs = all(ui, "#recent .clip__thumb"), titles = all(ui, "#recent .clip__title");
+  CHECK(thumbs.size() >= 4);
+  CHECK_EQ(thumbs.size(), titles.size());
+  for (size_t i = 0; i < thumbs.size() && i < titles.size(); ++i) {
+    const auto thumb = dom::rectOf(thumbs[i]), title = dom::rectOf(titles[i]);
+    CHECK(thumb.width > 120 && thumb.width < width / 2);
+    CHECK(std::abs(thumb.width * 9 / 16 - thumb.height) < 2);
+    CHECK(thumb.x >= page.x - 1 && thumb.x + thumb.width <= page.x + page.width + 1);
+    CHECK(title.y >= thumb.y + thumb.height);
+    if (i > 0) {
+      const auto before = dom::rectOf(thumbs[i - 1]);
+      CHECK(thumb.x >= before.x + before.width || thumb.y >= before.y + before.height);
+    }
+  }
+}
+
+void testShortcuts(Runtime& ui)
+{
+  const auto section = dom::rectOf(uitest::find(ui, ".capture-shortcuts"));
+  const auto rows = all(ui, ".capture-shortcuts .fact");
+  CHECK(rows.size() >= 4);
+  for (Rml::Element* row : rows) {
+    const auto name = dom::rectOf(row->QuerySelector(".fact__name"));
+    CHECK(name.width > 60);
+    float end = name.x + name.width;
+    Rml::Element* keys = row->QuerySelector("shard-keys");
+    for (int i = 0; keys && i < keys->GetNumChildren(); ++i) {
+      Rml::Element* key = keys->GetChild(i);
+      const auto box = dom::rectOf(key);
+      CHECK(box.x >= end && box.width > 8);
+      // What is written on it fits.
+      CHECK(key->GetScrollWidth() <= key->GetClientWidth() + 1);
+      end = box.x + box.width;
+    }
+    CHECK(end <= section.x + section.width + 1);
+  }
+}
+
+// The mark for dropped frames is there when the clip has some, beside the length.
+void testLagMark()
+{
+  App app("replay", 1600, 1000, "capture");
+  Runtime& ui = app.ui();
+  const auto marks = all(ui, "#recent .clip__lag");
+  size_t expected = 0;
+  const auto& clips = app::services().library().clips();
+  for (size_t i = 0; i < all(ui, "#recent .clip__thumb").size(); ++i)
+    expected += !services::clipLagText(clips[i]).empty();
+  CHECK(expected > 0);
+  CHECK_EQ(marks.size(), expected);
+  for (Rml::Element* mark : marks) {
+    CHECK(mark->GetAttribute<Rml::String>("title", "").find("dropped frames") != std::string::npos);
+    const auto box = dom::rectOf(mark), length = dom::rectOf(mark->GetParentNode()->QuerySelector(".clip__duration"));
+    CHECK(box.width > 10 && box.x + box.width <= length.x && std::abs(box.y - length.y) < 1);
+  }
+}
+
+// The menu beside the sidebar's save button saves another length at once and
+// leaves the chosen one as it is.
+void testSaveMenu()
+{
+  App app("replay", 1280, 800, "library");
+  Runtime& ui = app.ui();
+  const size_t before = app::services().library().clips().size();
+  const std::string label = shown(ui, "[data-shard-component=\"capture-button\"] .live__label");
+  click(ui, "#save-length");
+  picture(ui, "save-menu");
+  CHECK(menuItem(ui, "Save last 5m") != nullptr);
+  CHECK(choose(ui, "Save last 30s"));
+  for (int i = 0; i < 200 && app::services().library().clips().size() == before; ++i)
+    ui.step(0.05);
+  CHECK_EQ(app::services().library().clips().size(), before + 1);
+  CHECK(std::abs(app::services().library().clips().front().durationMs - 30000) < 1000);
+  CHECK_EQ(shown(ui, "[data-shard-component=\"capture-button\"] .live__label"), label);
+}
+
+// A running clock must not push the words beside it out of their button.
+void testSaveWhileRecording()
+{
+  App app("recording", 1280, 800, "library");
+  Runtime& ui = app.ui();
+  picture(ui, "sidebar-recording");
+  const std::string save = "[data-shard-component=\"capture-button\"]";
+  CHECK_EQ(shown(ui, save + " .live__label"), util::formatDuration(app::recall("capture.clip-seconds", 60.0)));
+  CHECK(visible(ui, save + " .live__save-icon"));
+  const auto inside = [&](const std::string& inner, const std::string& outer) {
+    const auto a = dom::rectOf(uitest::find(ui, inner)), b = dom::rectOf(uitest::find(ui, outer));
+    return a.x >= b.x && a.x + a.width <= b.x + b.width;
+  };
+  CHECK(inside(save + " .live__label", save));
+  CHECK(inside("[data-shard-component=\"record-button\"] .live__label", "[data-shard-component=\"record-button\"]"));
+}
+
+// At the smallest window size every control stays inside the page.
+void testNarrow()
+{
+  App app("recording", 480, 360, "capture");
+  Runtime& ui = app.ui();
+  picture(ui, "narrow");
+  const auto track = dom::rectOf(uitest::find(ui, "#buffer"));
+  for (const char* what : {".session__actions shard-segmented", ".session__save", "[data-shard-page=\"capture\"] [data-shard-component=\"record-button\"]"}) {
+    const auto box = dom::rectOf(uitest::find(ui, what));
+    CHECK(box.width > 0 && box.x >= track.x - 1 && box.right() <= track.right() + 1);
+  }
+  // The lengths stand side by side, none on top of the next.
+  Rml::ElementList lengths;
+  ui.document()->QuerySelectorAll(lengths, ".session__actions .segment");
+  CHECK_EQ(lengths.size(), size_t(4));
+  for (size_t i = 1; i < lengths.size(); ++i)
+    CHECK(dom::rectOf(lengths[i]).x >= dom::rectOf(lengths[i - 1]).right() - 1);
+}
+
+// What the core and the services report reaches the user, once.
+void testMessages()
+{
+  App app("problems", 1600, 1000, "capture");
+  const std::string cause = uitest::find(app.ui(), "[data-shard-component=\"perf-hint\"]")->GetAttribute<Rml::String>("data-shard-state", "");
+  CHECK(cause == "gpu_starved" || cause == "render_stall" || cause == "encoder_overloaded");
+  Runtime& ui = app.ui();
+  CHECK_EQ(all(ui, ".toast").size(), size_t(1));
+  CHECK(shown(ui, ".toast--error .toast__text").find("drive is too slow") != std::string::npos);
+  CHECK_EQ(shown(ui, ".toast__detail"), std::string("recording_now.mp4"));
+  picture(ui, "capture-problems");
+  const services::Toast again{services::ToastKind::Error, shown(ui, ".toast--error .toast__text span"), "another.mp4"};
+  app::services().system().toast.emit(again);
+  settle(ui);
+  CHECK_EQ(all(ui, ".toast").size(), size_t(1));
+  CHECK_EQ(shown(ui, ".toast__detail"), std::string("another.mp4"));
+  app::services().system().toast.emit({services::ToastKind::Info, "Recording saved to library", ""});
+  settle(ui);
+  CHECK_EQ(all(ui, ".toast").size(), size_t(2));
+  // An error stays, the rest goes by itself.
+  for (int i = 0; i < 50; ++i)
+    ui.step(0.1);
+  CHECK_EQ(all(ui, ".toast").size(), size_t(1));
+  CHECK(visible(ui, ".toast--error"));
+}
+
+// A paused cleanup says so here, not only in Settings.
+void testCleanUp()
+{
+  App app("problems", 1600, 1000, "capture");
+  Runtime& ui = app.ui();
+  CHECK_EQ(app::services().storage().status().reason, std::string("needs-review"));
+  CHECK(shown(ui, ".storage-note p").find("Cleanup is paused") == 0);
+  const size_t before = app::services().library().clips().size();
+  const auto reclaim = static_cast<size_t>(app::services().storage().status().reclaimCount);
+  CHECK(reclaim > 0);
+  click(ui, "#clean-up");
+  CHECK(visible(ui, ".modal"));
+  CHECK_EQ(app::services().library().clips().size(), before);
+  click(ui, ".modal .btn--danger");
+  CHECK(uitest::waitFor(ui, [&] { return app::services().library().clips().size() == before - reclaim; }));
+  settle(ui);
+  CHECK(!visible(ui, ".storage-note #clean-up"));
+}
+
+// An export is in the sidebar of every page.
+void testExport()
+{
+  App app("replay", 1280, 800, "library");
+  Runtime& ui = app.ui();
+  CHECK(!visible(ui, ".export-line"));
+  ui.router().go("library", {{"clip", app::services().library().clips().front().id}});
+  settle(ui);
+  click(ui, "#viewer-export");
+  ui.router().go("games");
+  settle(ui);
+  CHECK(visible(ui, ".export-line"));
+  CHECK(!shown(ui, ".export-line .sidebar__text").empty());
+  picture(ui, "export-line");
+  click(ui, ".export-line__cancel");
+  CHECK(uitest::waitFor(ui, [&] { return !visible(ui, ".export-line"); }));
+}
+
+// What the app takes from the data folder before it opens the window.
+void testStart()
+{
+  for (const bool accelerated : {true, false}) {
+    shardtest::TempDir data("start");
+    std::ofstream(data.path / "settings.json") << "{\"app\":{\"hardwareAcceleration\":" << (accelerated ? "true" : "false") << "}}";
+    RuntimeOptions options;
+    options.userData = data.path.string();
+    CHECK(claimInstance(options, {}));
+    CHECK_EQ(options.software, !accelerated);
+    CHECK_EQ(options.userData, data.path.string());
+    releaseApp();
+  }
+}
+
+void run()
+{
+  testStart();
+  testLagMark();
+  testSaveMenu();
+  testSaveWhileRecording();
+  testNarrow();
+  testMessages();
+  testCleanUp();
+  testExport();
+  for (const auto& [width, height] : {std::pair{640, 440}, {800, 1000}, {960, 700}, {1100, 760}, {1600, 1000}, {3440, 1440}}) {
+    App app("replay", width, height, "capture");
+    testCards(app.ui(), static_cast<float>(width));
+    testShortcuts(app.ui());
+    picture(app.ui(), "capture-" + std::to_string(width));
+  }
+}
+
+} // namespace
+
+int main(int argc, char** argv) { return finish(argc, argv, run); }

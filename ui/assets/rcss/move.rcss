@@ -1,0 +1,25 @@
+/* The first start after the old app: what is happening on the left, its steps
+   on the right. */
+#move { display: flex; flex-direction: column; position: relative; width: 100%; height: 100%; }
+.move__top { display: flex; flex: 0 0 auto; align-items: center; gap: 10dp; height: var(--titlebar-h); padding: 0 var(--sp-4); border-bottom: 1px var(--stroke); }
+.move__top img { width: 20dp; height: 20dp; }
+.move__top span { font-weight: 600; }
+
+.move__panes { display: flex; flex: 1 1 0; min-height: 0; width: 100%; }
+.move__text { flex: 1 1 0; min-width: 0; overflow: hidden auto; padding: var(--sp-10); }
+.move__text p { max-width: 640dp; margin-top: var(--sp-3); color: var(--fg-2); }
+.move__text .dim { color: var(--fg-3); }
+.move__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-6); }
+
+.move__steps { flex: 0 0 40%; padding: var(--sp-10) var(--sp-8); background-color: var(--bg-1); border-left: 1px var(--stroke); }
+.move__step { display: flex; align-items: center; gap: var(--sp-3); height: 40dp; color: var(--fg); }
+.move__step[data-state="waiting"] { color: var(--fg-3); }
+.move__icon { flex: 0 0 auto; width: 16dp; height: 16dp; color: var(--fg-2); }
+.move__icon shard-icon { display: block; width: 16dp; height: 16dp; }
+.move__step[data-state="done"] .move__icon { color: var(--ok); }
+.move__step[data-state="stuck"] .move__icon { color: var(--warn); }
+.move__running { animation: 0.9s linear infinite spin; }
+
+.move__panes[data-width="narrow"] { flex-direction: column; }
+.move__panes[data-width="narrow"] .move__text { flex: 0 0 auto; padding: var(--sp-6); }
+.move__panes[data-width="narrow"] .move__steps { flex: 1 1 auto; padding: var(--sp-4) var(--sp-6); border-left-width: 0; border-top: 1px var(--stroke); }

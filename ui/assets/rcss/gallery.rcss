@@ -1,0 +1,45 @@
+/* The page that shows every control, and what the renderer tests look at. */
+[data-shard-page="gallery"] { --font-ui: Inter; --font-mono: Shard Mono; font-family: var(--font-ui); }
+.g-part { flex: 1 1 520dp; min-width: 0; }
+.g-search { flex: 0 1 240dp; }
+.g-wide { width: 200dp; }
+.g-text { width: 160dp; }
+.g-amber { --slider-fill: var(--warn); }
+.g-row label { color: var(--fg-2); }
+.g-row shard-meter { width: 100dp; }
+.g-grid { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-4); }
+.g-card { flex: 1 1 360dp; min-width: 0; padding: var(--sp-4); border: 1px var(--stroke); border-radius: var(--r-lg); background-color: var(--bg-1); }
+.g-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-top: var(--sp-3); }
+.g-box { width: 64dp; height: 64dp; border-radius: var(--r-md); background-color: var(--bg-3); }
+.g-border { border: 1px var(--stroke-3); }
+.g-shadow { box-shadow: #000000a0 0 4dp 12dp 0; }
+.g-circle { border-radius: 32dp; border: 2dp var(--accent); }
+.g-corners { border-radius: 0 16dp 0 16dp; background-color: var(--accent); }
+.g-linear { decorator: linear-gradient(90deg, #5b8def, #46a758); }
+.g-radial { decorator: radial-gradient(circle, #e5a53a, #e5484d); }
+.g-conic { decorator: conic-gradient(#5b8def, #e5484d, #5b8def); }
+.g-rotate { background-color: var(--accent); transform: rotate(20deg); }
+.g-blur { filter: blur(3dp); }
+.g-gray { filter: grayscale(1) brightness(1.2); }
+.g-faded { opacity: 0.4; }
+.g-drop { filter: drop-shadow(#000000ff 3dp 3dp 4dp); }
+.g-clip { width: 100dp; height: 64dp; overflow: hidden; border-radius: 20dp; background-color: var(--bg-3); }
+.g-inner { width: 140dp; height: 80dp; background-color: var(--warn); }
+.g-mask { mask-image: linear-gradient(90deg, #000000ff, #00000000); }
+.g-backdrop { width: 100dp; height: 64dp; border-radius: var(--r-md); }
+.g-glass { width: 40dp; height: 40dp; margin: 12dp 30dp; backdrop-filter: blur(6dp) invert(1); }
+.g-ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.g-scroll { height: 90dp; overflow: auto; margin-top: var(--sp-3); border: 1px var(--stroke); }
+.g-only-narrow { display: none; }
+[data-width="narrow"] .g-only-narrow { display: block; color: var(--ok); }
+@media (max-width: 600dp) { .g-card { flex-basis: 100%; } }
+
+/* The grid and list tabs: 10,000 made up clips. */
+.g-tile { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; }
+.g-tile__thumb { flex: 1 1 0; border-radius: var(--r-md); }
+.g-tile__title { display: block; flex: 0 0 auto; padding-top: 6dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-14); line-height: 20dp; }
+.g-tile__meta { display: block; flex: 0 0 auto; color: var(--fg-3); font-size: var(--fs-12); line-height: 16dp; }
+.grid--list .g-tile { flex-direction: row; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-2); }
+.grid--list .g-tile__thumb { flex: 0 0 64dp; height: 36dp; border-radius: var(--r-sm); }
+.grid--list .g-tile__title { flex: 1 1 0; min-width: 0; padding-top: 0; }
+.grid--list .g-tile__meta { flex: 0 0 160dp; text-align: right; }

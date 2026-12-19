@@ -1,0 +1,56 @@
+/* The video player, and the divider between two panes. The backgrounds of the
+   controls are no tokens here, because in Theme API 1 they can be gradients:
+   the CSS converter adds a rule for a theme that sets them. */
+body { --player-overlay-fg: var(--media-badge-fg); }
+
+shard-video { display: block; }
+
+shard-player { display: flex; flex-direction: column; min-width: 0; background-color: var(--player-bg); }
+.player__stage { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background-color: var(--player-bg); focus: auto; tab-index: none; }
+.player__video, .player__poster { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.player__poster { display: none; }
+/* The last picture of the clip before. */
+shard-player[data-shard-state="loading"] .player__video { visibility: hidden; }
+shard-player[data-shard-state="loading"] .player__poster[src] { display: block; }
+.player__status { display: none; position: absolute; left: var(--sp-4); right: var(--sp-4); top: 50%; margin-top: -14dp; text-align: center; }
+.player__status[data-shown] { display: flex; justify-content: center; }
+.player__status span { display: block; flex: 0 1 auto; min-width: 0; padding: 4dp 10dp; border-radius: var(--r-xs); background-color: var(--media-badge-bg); color: var(--media-badge-fg); font-size: var(--fs-13); line-height: 20dp; }
+/* Most clips open faster than anyone can read this. */
+shard-player[data-shard-state="loading"] .player__status span { animation: 0.5s player-wait; }
+@keyframes player-wait { from { opacity: 0; } 80% { opacity: 0; } to { opacity: 1; } }
+.player__feedback {
+  display: none; position: absolute; left: 50%; top: 50%; align-items: center; justify-content: center; width: 56dp; height: 56dp; margin: -28dp 0 0 -28dp;
+  color: var(--media-badge-fg); pointer-events: none; filter: drop-shadow(#000000b3 0 1dp 5dp);
+}
+.player__feedback[data-shown] { display: flex; animation: 0.45s player-feedback; }
+.player__feedback shard-icon { width: 40dp; height: 40dp; }
+@keyframes player-feedback { from { opacity: 1; } 40% { opacity: 1; } to { opacity: 0; } }
+
+.player__controls { display: block; flex: 0 0 auto; background-color: var(--bg-1); }
+.player__transport { display: flex; align-items: center; gap: var(--sp-1); height: 44dp; padding: 0 var(--sp-2); }
+.player__time { display: flex; flex: 0 0 auto; padding: 0 var(--sp-2); font-family: var(--font-mono); font-size: var(--fs-12); white-space: pre; }
+.player__total { color: var(--fg-3); }
+.player__seek { flex: 1 1 0; min-width: 48dp; height: 32dp; margin: 0 var(--sp-2); padding: 14dp 6dp; cursor: pointer; drag: drag; focus: auto; tab-index: none; }
+.player__seek .slider__track, .player__seek .slider__thumb { focus: none; }
+.player__transport shard-slider.player__volume { flex: 0 0 auto; width: 84dp; }
+.player__speed { flex: 0 0 auto; }
+.player__speed shard-select { min-width: 0; width: 76dp; padding: 0 var(--sp-2); background-color: transparent; border-color: transparent; }
+.player__speed shard-select:hover, .player__speed shard-select[aria-expanded="true"] { background-color: var(--bg-3); border-color: transparent; }
+.player__speed .shard-select__value { font-family: var(--font-mono); font-size: var(--fs-12); }
+
+/* Not enough room for one row: the seek bar gets its own. */
+shard-player[data-tight] .player__seek { display: block; height: 24dp; margin: 0; padding: 12dp 16dp 8dp; }
+shard-player[data-tight] .player__transport { height: 40dp; }
+shard-player[data-tight] .player__time { flex: 1 1 0; }
+
+/* Over everything else in the window; menus, tooltips and notices stay above. */
+shard-player[data-fullscreen="true"] { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 900; clip: none; }
+shard-player[data-fullscreen="true"] .player__controls { position: absolute; left: 0; right: 0; bottom: 0; background-color: #000000d1; color: var(--player-overlay-fg); transition: opacity 0.15s; }
+shard-player[data-fullscreen="true"] .player__controls .icon-btn, shard-player[data-fullscreen="true"] .player__total, shard-player[data-fullscreen="true"] .shard-select__chev { color: var(--player-overlay-fg); }
+shard-player[data-fullscreen="true"] .player__transport { height: 56dp; padding: 0 var(--sp-4); }
+shard-player[data-controls-visible="false"] .player__controls { opacity: 0; }
+
+shard-splitter { display: block; position: relative; z-index: 2; flex: 0 0 auto; drag: drag; tab-index: auto; focus: auto; }
+shard-splitter[axis="x"] { width: 7dp; margin: 0 -3dp; cursor: ew-resize; }
+shard-splitter[axis="y"] { height: 7dp; margin: -3dp 0; cursor: ns-resize; }
+shard-splitter:focus-visible { box-shadow: var(--focus) 0 0 0 2dp inset; }

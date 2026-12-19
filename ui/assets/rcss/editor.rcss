@@ -1,0 +1,181 @@
+/* The clip editor. The Theme API tokens of the timeline get their Default
+   values here, so themes, which load later, can change them. */
+body {
+  --timeline-bg: var(--bg-1); --timeline-label-bg: var(--bg-1); --timeline-ruler-bg: var(--bg-1);
+  --timeline-track-bg: var(--bg-1); --timeline-cut: #05070cb8; --timeline-selection: var(--accent-2);
+  --timeline-handle: var(--fg); --timeline-playhead: var(--fg); --timeline-snap: var(--warn);
+  --waveform-1: #d9a441; --waveform-2: #d16d8f; --waveform-3: #4fb3a2; --waveform-4: #9486e0;
+  --waveform-5: #86b35c; --waveform-6: #d9804a; --waveform: var(--waveform-1); --waveform-muted: var(--fg-4);
+}
+
+/* The editor has the whole window. */
+body[data-page="editor"] .sidebar { display: none; }
+
+.editor { display: flex; flex-direction: column; position: relative; width: 100%; height: 100%; background-color: var(--bg-0); }
+[data-colour="1"] { --track-color: var(--waveform-1); }
+[data-colour="2"] { --track-color: var(--waveform-2); }
+[data-colour="3"] { --track-color: var(--waveform-3); }
+[data-colour="4"] { --track-color: var(--waveform-4); }
+[data-colour="5"] { --track-color: var(--waveform-5); }
+[data-colour="6"] { --track-color: var(--waveform-6); }
+
+/* --- top bar --------------------------------------------------------------- */
+.editor-bar {
+  display: flex; flex: 0 0 auto; align-items: center; gap: var(--sp-2); height: var(--titlebar-h);
+  padding: 0 var(--window-controls-w) 0 var(--sp-2); border-bottom: 1px var(--stroke);
+}
+.editor-bar > button:last-child { margin-right: var(--sp-2); }
+.editor-back { padding: 0 var(--sp-2); }
+.editor-name { display: flex; flex: 1 1 0; min-width: 0; align-items: center; gap: var(--sp-3); padding-left: var(--sp-2); }
+.editor-name__text { flex: 0 1 auto; min-width: 0; font-size: var(--fs-15); font-weight: 600; }
+.editor-name__rename { flex: 0 0 auto; }
+.editor-name input.editor-name__input { flex: 0 1 320dp; min-width: 120dp; }
+.editor-progress { display: flex; flex: 0 1 auto; min-width: 0; align-items: center; gap: var(--sp-3); }
+.editor-progress__text { flex: 0 1 auto; min-width: 0; color: var(--fg-2); font-size: var(--fs-13); }
+.editor-progress__meter { flex: 0 0 auto; width: 120dp; }
+.editor-bar .editor-pane-button { display: none; padding: 0 var(--sp-2); }
+
+/* --- preview --------------------------------------------------------------- */
+.editor-body { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; }
+.editor-top { display: flex; flex: 1 1 0; min-height: 0; position: relative; }
+.editor-stage { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; }
+.editor-stage shard-player { flex: 1 1 0; min-height: 0; }
+
+/* --- inspector ------------------------------------------------------------- */
+.editor-inspector {
+  display: flex; flex: 0 0 auto; flex-direction: column; width: 304dp;
+  background-color: var(--bg-1); border-left: 1px var(--stroke);
+}
+.editor-inspector__scroll { display: flex; flex: 1 1 0; min-height: 0; flex-direction: column; overflow: hidden auto; padding: var(--sp-4); }
+.editor-column { flex: 0 0 auto; }
+.editor-column + .editor-column { margin-top: var(--sp-6); }
+.editor[data-columns="2"] .editor-inspector__scroll { flex-direction: row; }
+.editor[data-columns="2"] .editor-column { flex: 1 1 0; min-width: 0; }
+.editor[data-columns="2"] .editor-column + .editor-column { margin: 0 0 0 var(--sp-6); }
+.editor-section + .editor-section { margin-top: var(--sp-6); }
+.editor-section h2 { margin-bottom: var(--sp-2); }
+.editor-section .fact__value { white-space: nowrap; }
+.editor-section shard-clock { display: inline-block; flex: 0 0 auto; width: 112dp; margin: 2dp 0 2dp auto; }
+.editor-section shard-clock .field__box { height: 28dp; padding: 0 var(--sp-2); }
+.editor-section shard-clock .field__input { height: 26dp; font-family: var(--font-mono); font-size: var(--fs-12); line-height: 26dp; text-align: right; }
+.editor-section shard-clock .field__suffix { display: none; }
+.editor-keys { display: flex; flex: 1 1 0; justify-content: flex-end; gap: var(--sp-1); }
+.editor-empty { padding: var(--sp-2) 0; color: var(--fg-3); font-size: var(--fs-13); line-height: 18dp; }
+.editor-track { padding: var(--sp-2) 0; border-top: 1px var(--stroke); }
+.editor-track__head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-1); }
+.editor-track__head .icon-btn { width: 28dp; height: 28dp; margin-left: -6dp; padding: 6dp; }
+.editor-track shard-slider { --slider-fill: var(--track-color, var(--accent)); margin: 0 -6dp; }
+.editor-track__name { flex: 1 1 0; min-width: 0; }
+.editor-track__percent { flex: 0 0 auto; color: var(--fg-3); font-family: var(--font-mono); font-size: var(--fs-11); }
+.editor-track[data-included="false"] .editor-track__name, .editor-track[data-muted="true"] .editor-track__name { color: var(--fg-3); }
+.editor-track[data-muted="true"] shard-slider, .editor-track[data-included="false"] shard-slider { --slider-fill: var(--waveform-muted); }
+shard-tabs.editor-tabs { display: none; }
+
+/* --- timeline -------------------------------------------------------------- */
+.editor-timeline { display: flex; flex: 0 0 auto; flex-direction: column; height: 246dp; background-color: var(--timeline-bg); border-top: 1px var(--stroke); }
+.editor-tools { display: flex; flex: 0 0 auto; align-items: center; gap: var(--sp-1); height: 40dp; padding: 0 var(--sp-2); border-bottom: 1px var(--stroke); }
+.editor-tools .btn { height: 28dp; padding: 0 var(--sp-2); font-size: var(--fs-13); font-weight: 400; line-height: 28dp; }
+.editor-tools .btn[aria-pressed="true"] { background-color: var(--bg-3); color: var(--fg); }
+.editor-tools .icon-btn { width: 28dp; height: 28dp; padding: 6dp; }
+.editor-tools__rule { flex: 0 0 auto; width: 1px; height: 16dp; margin: 0 var(--sp-1); background-color: var(--stroke-2); }
+.editor-tools .editor-zoom { min-width: 56dp; font-family: var(--font-mono); font-size: var(--fs-12); }
+/* Lanes scrolled up must not reach the tools above. The timeline draws them
+   itself, so the layout knows of nothing to clip. */
+.editor-lanes { display: flex; flex: 1 1 0; min-height: 0; position: relative; clip: always; }
+.editor-labels { position: relative; flex: 0 0 auto; width: 160dp; overflow: hidden; background-color: var(--timeline-label-bg); border-right: 1px var(--stroke); }
+/* Beside the ruler and the scroll bar, over names that are scrolled there. */
+.editor-labels__edge { position: absolute; left: 0; right: 0; z-index: 1; background-color: var(--timeline-label-bg); }
+.editor-labels__edge--top { top: 0; height: 26dp; border-bottom: 1px var(--stroke-2); }
+.editor-labels__edge--bottom { bottom: 0; height: 12dp; }
+.editor-label { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); border-bottom: 1px var(--stroke-2); font-size: var(--fs-13); }
+.editor-label__mark { flex: 0 0 auto; width: 3dp; height: 16dp; border-radius: 2dp; background-color: var(--track-color, var(--fg-3)); }
+.editor-label[data-colour="0"] .editor-label__mark { display: none; }
+.editor-label__name { display: block; flex: 1 1 0; min-width: 0; }
+.editor-label__name span { display: block; }
+.editor-label__more { color: var(--fg-3); font-size: var(--fs-12); line-height: 16dp; }
+.editor-label .icon-btn { flex: 0 0 auto; width: 24dp; height: 24dp; margin-right: -4dp; padding: 4dp; }
+.editor-label--quiet { color: var(--fg-3); }
+.editor-label--quiet .editor-label__mark { background-color: var(--waveform-muted); }
+.editor-lanes shard-timeline { flex: 1 1 0; min-width: 0; height: 100%; }
+/* The timeline draws its clips itself. Hidden elements inside it carry the hooks
+   of the Theme API, and what is drawn looks like those: colours, opacity, borders
+   and corners, nothing that has to do with layout.
+   Variables are only in properties of a single side here. When two rules give an
+   element var() in overlapping shorthands, such as border and border-color, RmlUi
+   applies them in any order, and a theme's rule might lose. */
+[data-shard-component="timeline-segment"], [data-shard-component="audio-clip"] { border: 1dp transparent; border-radius: 3dp; }
+[data-shard-component="timeline-segment"] { background-color: var(--timeline-cut); }
+[data-shard-slot="timeline-audio-mix"] { background-color: #04060ab8; color: var(--waveform); }
+[data-shard-component="audio-clip"] { color: var(--track-color, var(--waveform)); }
+[data-shard-component="timeline-segment"][data-selected="true"], [data-shard-component="audio-clip"][data-selected="true"] { border-width: 2dp; }
+[data-shard-component="timeline-segment"][data-selected="true"], [data-shard-component="timeline-segment"][data-linked-selected="true"],
+[data-shard-component="audio-clip"][data-selected="true"], [data-shard-component="audio-clip"][data-linked-selected="true"] {
+  border-top-color: var(--timeline-selection); border-right-color: var(--timeline-selection);
+  border-bottom-color: var(--timeline-selection); border-left-color: var(--timeline-selection);
+}
+[data-shard-component="audio-track"] { background-color: var(--timeline-track-bg); border-bottom-width: 1dp; border-bottom-color: var(--stroke-2); }
+[data-shard-component="audio-track"][data-muted="true"] > *, [data-shard-component="audio-track"][data-included="false"] > * { color: var(--waveform-muted); }
+[data-shard-slot="timeline-audio-only"] { background-color: var(--timeline-cut); color: var(--fg-4); }
+[data-shard-slot="timeline-export-range"] { background-color: var(--timeline-selection); }
+[data-shard-slot="timeline-snap-guide"] { border-left-width: 1dp; border-left-color: var(--timeline-snap); }
+[data-shard-slot="timeline-lag"] { background-color: var(--warn); }
+.editor-lanes__status { position: absolute; left: 160dp; right: 0; top: 50%; margin-top: -10dp; color: var(--fg-3); text-align: center; }
+
+/* The tooltip of a dropped-frame span: the timeline is one element, so the
+   page places it at the pointer. */
+.editor-tip { display: block; z-index: 20; pointer-events: none; }
+
+/* --- the dialog after an export ------------------------------------------- */
+.export-result { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.export-result__facts { display: flex; flex-wrap: wrap; gap: var(--sp-5); padding-top: var(--sp-2); }
+.export-result__thumb { flex: 1 1 280dp; max-width: 360dp; height: 190dp; background-color: var(--player-bg); drag: drag; }
+.export-result__thumb shard-video { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.export-result__play {
+  display: flex; position: absolute; left: 50%; top: 50%; align-items: center; justify-content: center;
+  width: 48dp; height: 48dp; margin: -24dp 0 0 -24dp; color: var(--media-badge-fg); filter: drop-shadow(#000000b3 0 1dp 5dp);
+}
+.export-result__play shard-icon { width: 32dp; height: 32dp; }
+.export-result__file { flex: 1 1 220dp; min-width: 0; }
+.export-result__name { color: var(--fg); font-weight: 600; word-break: break-word; }
+.export-result__size { margin-top: var(--sp-1); font-size: var(--fs-13); }
+.export-result__over { color: var(--warn); }
+.export-result__hint { margin-top: var(--sp-3); color: var(--fg-3); font-size: var(--fs-13); line-height: 18dp; }
+.export-result__more { display: flex; flex: 1 1 auto; margin-left: -12dp; }
+
+/* --- sizes ----------------------------------------------------------------- */
+/* A narrow editor has the inspector as tabs under the preview. When the window
+   is also short there is no room for that, and it opens over the preview from
+   the top bar. */
+.editor[data-width="narrow"] #inspector-split { display: none; }
+.editor[data-width="narrow"] .editor-top { flex-direction: column; }
+.editor[data-width="narrow"] .editor-inspector { min-width: 100%; height: 212dp; border-left-width: 0; border-top: 1px var(--stroke); }
+.editor[data-width="narrow"] shard-tabs.editor-tabs { display: flex; padding: 0 var(--sp-1); }
+.editor[data-width="narrow"] .editor-inspector__scroll { padding-top: 0; }
+.editor[data-width="narrow"] .editor-section, .editor[data-width="narrow"] .editor-section h2 { display: none; }
+.editor[data-width="narrow"] .editor-column + .editor-column { margin-top: 0; }
+.editor[data-width="narrow"][data-tab="export"] .editor-section[data-section="export"],
+.editor[data-width="narrow"][data-tab="audio"] .editor-section[data-section="audio"],
+.editor[data-width="narrow"][data-tab="selection"] .editor-section[data-section="selection"] { display: block; }
+.editor[data-width="narrow"] .editor-labels { width: 112dp; }
+.editor[data-width="narrow"] .editor-lanes__status { left: 112dp; }
+.editor[data-width="narrow"] .editor-tools .btn span, .editor[data-width="narrow"] .editor-back span { display: none; }
+.editor[data-width="narrow"] .editor-progress__meter { display: none; }
+
+body[data-height="short"] .editor[data-width="narrow"] .editor-pane-button { display: inline-block; }
+body[data-height="short"] .editor[data-width="narrow"] .editor-inspector {
+  display: none; position: absolute; right: 0; top: 0; min-width: 0; height: 100%; z-index: 10;
+  border-left: 1px var(--stroke); border-top-width: 0; box-shadow: #00000080 0 0 24dp 0;
+}
+body[data-height="short"] .editor[data-width="narrow"][data-pane="open"] .editor-inspector { display: flex; }
+
+/* Full screen: the player covers everything, so nothing else needs drawing. */
+.editor--theatre .editor-bar, .editor--theatre .editor-inspector, .editor--theatre shard-splitter,
+.editor--theatre .editor-timeline { display: none; }
+
+shard-timeline {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  focus: auto;
+  tab-index: none;
+}

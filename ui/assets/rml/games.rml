@@ -1,0 +1,102 @@
+<div id="games" class="games" data-size-container data-model="games">
+  <shard-bar>
+    <h1 class="bar-title">Games</h1>
+    <div class="bar-tabs">
+      <shard-tabs id="tabs" data-attr-value="tab" data-event-change="show_tab(ev.value)" aria-label="Game lists">
+        <button value="games">Games <span>{{count_games}}</span></button>
+        <button value="excluded">Excluded <span>{{count_excluded}}</span></button>
+      </shard-tabs>
+    </div>
+    <div class="bar-tools toolbar" data-min="440" data-shard-slot="toolbar">
+      <shard-search id="search" class="search" data-attr-value="search" data-attr-placeholder="tab == 'games' ? 'Search games' : 'Search excluded apps'" data-attr-aria-label="tab == 'games' ? 'Search games' : 'Search excluded apps'"/>
+      <shard-select id="filter" class="games-filter" data-if="tab == 'games'" data-attr-value="filter" data-event-change="set_filter(ev.value)" aria-label="Games to show">
+        <option value="all">All games</option><option value="discovered">Detected</option><option value="user">Added by you</option>
+      </shard-select>
+      <button id="refresh" variant="icon" icon="refresh-cw" data-event-click="refresh" data-shortcut="F5" aria-label="Refresh"/>
+      <button id="add" variant="primary" icon="plus" data-if="tab == 'games'" data-event-click="add">Add game</button>
+      <button id="exclude" variant="primary" icon="plus" data-if="tab == 'excluded'" data-event-click="exclude_app">Exclude an app</button>
+    </div>
+  </shard-bar>
+
+  <div id="games-body" class="games-body" data-shard-slot="games-workspace">
+    <div class="games-main">
+      <div class="notice games-error" data-kind="danger" data-if="error != '' &amp;&amp; loaded"><shard-icon name="warning"/><span class="grow">{{error}}</span><button class="link" data-event-click="refresh">Try again</button></div>
+      <div class="games-columns" data-if="listed &gt; 0">
+        <div class="games-columns__half">
+          <span class="games-columns__art"></span><span class="games-cell--name">{{tab == 'games' ? 'Game' : 'Program'}}</span>
+          <span class="games-cell--programs" data-if="tab == 'games'">Program</span>
+          <span class="games-cell--origin" data-if="tab == 'games'">Found through</span>
+          <span class="games-cell--status" data-if="tab == 'games'">Status</span>
+          <span class="games-cell--actions"></span>
+        </div>
+        <div class="games-columns__half games-columns__second">
+          <span class="games-columns__art"></span><span class="games-cell--name">{{tab == 'games' ? 'Game' : 'Program'}}</span>
+          <span class="games-cell--programs" data-if="tab == 'games'">Program</span>
+          <span class="games-cell--origin" data-if="tab == 'games'">Found through</span>
+          <span class="games-cell--status" data-if="tab == 'games'">Status</span>
+          <span class="games-cell--actions"></span>
+        </div>
+      </div>
+      <div id="rows" class="games-rows games__list" data-if="listed &gt; 0">
+        <div data-for="game : rows">
+          <div class="games__row" data-shard-component="game" data-attr-data-running="game.running ? 'true' : 'false'" data-attr-data-game="game.id">
+            <div class="game-icon" data-shard-slot="game-icon" data-attr-data-shard-state="game.icon != '' ? 'image' : 'fallback'"><shard-image data-if="game.icon != ''" data-attr-src="game.icon"/><shard-icon name="box" data-if="game.icon == ''"/></div>
+            <div class="games-cell--name">
+              <div class="games__name ellipsis" data-attr-title="game.name">{{game.name}}</div>
+              <div class="games__under ellipsis">{{game.programs}}</div>
+            </div>
+            <div class="games-cell--programs ellipsis" data-attr-title="game.programs">{{game.programs}}</div>
+            <div class="games-cell--origin ellipsis">{{game.origin}}</div>
+            <div class="games-cell--status games__status ellipsis">{{game.status}}</div>
+            <div class="games-cell--actions">
+              <button variant="icon" icon="pencil" data-action="edit" data-if="game.own" data-event-click="edit(game.id)" data-attrif-disabled="busy" data-attr-aria-label="'Edit ' + game.name"/>
+              <button variant="icon" icon="x" data-action="exclude" data-event-click="exclude(game.id)" data-attrif-disabled="busy" data-attr-aria-label="'Exclude ' + game.name"/>
+            </div>
+          </div>
+        </div>
+        <div data-for="app : excluded">
+          <div class="games__row" data-shard-component="game" data-excluded="true" data-attr-data-exe="app.name">
+            <div class="game-icon" data-shard-slot="game-icon" data-attr-data-shard-state="app.icon != '' ? 'image' : 'fallback'"><shard-image data-if="app.icon != ''" data-attr-src="app.icon"/><shard-icon name="app" data-if="app.icon == ''"/></div>
+            <div class="games-cell--name"><div class="games__name ellipsis" data-attr-title="app.name">{{app.name}}</div></div>
+            <button variant="default" class="btn--small" data-action="restore" data-event-click="restore(app.name)" data-attrif-disabled="busy" data-attr-title="'Shard may treat ' + app.name + ' as a game again'">Restore</button>
+          </div>
+        </div>
+      </div>
+      <div class="games-empty empty" data-if="listed == 0" data-shard-component="empty" data-attr-data-shard-state="empty">
+        <p>{{empty_text}}</p>
+        <button id="try-again" variant="default" data-if="empty == 'error'" data-event-click="refresh">Try again</button>
+        <button id="clear-filters" variant="default" data-if="empty == 'filtered'" data-event-click="clear_filters">Clear filters</button>
+      </div>
+    </div>
+
+    <aside class="games-options" data-shard-component="utility-rail" data-shard-slot="games-options">
+      <section data-shard-slot="games-status" aria-label="Running games">
+        <h2>Running now</h2>
+        <p class="games-note" data-if="sessions.size == 0">Waiting for a game.</p>
+        <div data-for="session : sessions">
+          <div class="games-session">
+            <div class="game-icon"><shard-image data-if="session.icon != ''" data-attr-src="session.icon"/><shard-icon name="box" data-if="session.icon == ''"/></div>
+            <span class="games-session__name ellipsis" data-attr-title="session.program">{{session.name}}</span>
+            <span class="games-session__primary" data-if="session.primary" title="Shard captures one game at a time: the one you used last.">Primary</span>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2>Recording</h2>
+        <div class="games-switch">
+          <div class="games-switch__text"><label for="auto-record">Record game sessions</label><p>Starts with the first game and stops after the last one closes.</p></div>
+          <shard-switch id="auto-record" data-checked="auto_record" aria-label="Record game sessions"/>
+        </div>
+      </section>
+      <section>
+        <h2>Detection</h2>
+        <p class="games-note">Shard recognizes games by their process and window. Add a game it misses, and exclude an app that is not a game.</p>
+        <button id="exclude-app" variant="default" data-event-click="exclude_app">Exclude an app</button>
+        <div class="games-switch">
+          <div class="games-switch__text"><label for="verbose">Detailed detection logs</label><p>Writes every decision to the developer console.</p></div>
+          <shard-switch id="verbose" data-checked="verbose" aria-label="Detailed detection logs"/>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

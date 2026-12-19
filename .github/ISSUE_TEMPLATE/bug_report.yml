@@ -1,0 +1,38 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? A picture or a short clip helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Shard version
+      description: Settings → App, or the file properties of shard.exe
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and graphics card
+      placeholder: Windows 11, GeForce RTX 3060, driver 32.0.15
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game or app
+      description: If it is about capturing one. Where is it from (Steam, Epic, ...)?
+  - type: textarea
+    id: logs
+    attributes:
+      label: Diagnostics
+      description: >
+        Settings → search for "diagnostics" → Export diagnostics, soon after it happened, and drop the zip here.
+        It holds logs, file paths, game and hardware names, but no clips. Look inside before you share it.

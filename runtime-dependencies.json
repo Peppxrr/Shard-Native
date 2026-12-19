@@ -1,0 +1,54 @@
+{
+  "obs": {
+    "version": "32.2.1",
+    "hookPayload": "vendor/obs-hook-payload/32.2.1",
+    "hookPayloadSigner": "OBS Project, LLC",
+    "hookPayloadFiles": {
+      "graphics-hook64.dll": {
+        "sha256": "49c0ddeac72b130d4f8ae90510219949022c1f992adb48d81a4972f2cd6c2585",
+        "signerThumbprint": "7EB9F24F6991F189D0EDBC807A14246C82F03A06"
+      },
+      "graphics-hook32.dll": {
+        "sha256": "566b095dd1de495a3f0233cb08d75ab3e7d7b184c80e2fc23f23f22ca8558632",
+        "signerThumbprint": "7EB9F24F6991F189D0EDBC807A14246C82F03A06"
+      },
+      "inject-helper64.exe": {
+        "sha256": "9640d203686c79a49283f3aa7ab6fb2f150f805f6022fa5e51d0349136c2c61e",
+        "signerThumbprint": "178EB178111547B52B3821A278653EEDC3E5B1F7"
+      },
+      "inject-helper32.exe": {
+        "sha256": "610a2b684f1afb27de0686a968c90a241bd85b5d81e7edba5a6d9a80f0be2215",
+        "signerThumbprint": "178EB178111547B52B3821A278653EEDC3E5B1F7"
+      }
+    },
+    "hookPayloadLayers": {
+      "shard-vulkan32.json": "14467abd84530f923870324d0c73df017393be99fdb6352310f57a306f228c08",
+      "shard-vulkan64.json": "7f24ac06f8df6e35a55992027025e7fc517c46dec077d260e7b31ee6734cedd6"
+    },
+    "hookPayloadStaged": {
+      "comment": "What the app folder's obs-hook/ holds besides the official files: Shard's own Vulkan layer descriptions (compared with these sources) and the graphics-offsets helpers it builds.",
+      "layerSource": "core/src/capture/windows/hook/vulkan",
+      "programs": ["get-graphics-offsets32.exe", "get-graphics-offsets64.exe"]
+    },
+    "depsDirectory": "obs-deps-2026-07-15-x64",
+    "runtimeDlls": ["avcodec-62.dll", "avformat-62.dll", "avutil-60.dll", "avdevice-62.dll", "avfilter-11.dll", "swscale-9.dll", "swresample-6.dll", "zlib.dll", "libx264-164.dll", "librist.dll", "libcurl.dll", "srt.dll"]
+  },
+  "ffmpeg": {
+    "version": "9.0.1",
+    "url": "https://github.com/Peppxrr/Shard/releases/download/ffmpeg-9.0.1-1/shard-ffmpeg-9.0.1-1-win64.zip",
+    "sha256": "1a06481240d2ffc06abd608065d3133c21cac512d3249c4fc81634dbcdc10a92",
+    "archiveDirectory": "shard-ffmpeg-9.0.1-1-win64",
+    "runtimeDlls": ["avcodec-63.dll", "avfilter-12.dll", "avformat-63.dll", "avutil-61.dll", "swresample-7.dll", "swscale-10.dll"]
+  },
+  "velopack": {
+    "version": "1.2.161",
+    "url": "https://github.com/velopack/velopack/releases/download/1.2.161/velopack_libc_1.2.161.zip",
+    "sha256": "31de8f2cf05a47bd5328a9f98b0c41aec1582156f6075f1058b26941f7f17c20"
+  },
+  "vpk": {
+    "version": "1.2.161",
+    "url": "https://api.nuget.org/v3-flatcontainer/vpk/1.2.161/vpk.1.2.161.nupkg",
+    "sha256": "ac9be73846d9a7a76483f8684abd1503cd50703b992727429dcdc045589c5e08",
+    "dotnet": "10.0"
+  }
+}

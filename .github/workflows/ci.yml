@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/images/**", ".github/ISSUE_TEMPLATE/**"]
+  pull_request:
+    paths-ignore: ["**.md", "docs/images/**", ".github/ISSUE_TEMPLATE/**"]
+  workflow_dispatch:
+    inputs:
+      linux:
+        # Not part of every run until Shard has been built and tried there.
+        description: Build for Linux as well
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      linux: ${{ github.event_name == 'workflow_dispatch' && inputs.linux }}

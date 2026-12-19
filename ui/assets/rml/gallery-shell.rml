@@ -1,0 +1,15 @@
+<rml>
+<head>
+  <title>Shard gallery</title>
+</head>
+<body>
+  <div id="app">
+    <nav>
+      <button data-shard-nav="capture">Capture</button>
+      <button data-shard-nav="library">Library</button>
+      <button data-shard-nav="gallery">Gallery</button>
+    </nav>
+    <main class="main content" data-shard-slot="content" data-size-container></main>
+  </div>
+</body>
+</rml>

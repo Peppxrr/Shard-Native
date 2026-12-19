@@ -1,0 +1,22 @@
+<div class="export-result" data-model="export_result" data-shard-slot="editor-export" data-attr-data-shard-state="ok ? 'complete' : 'error'">
+  <div data-shard-slot="modal-body">
+    <div class="export-result__facts" data-if="ok">
+      <button id="export-thumb" class="clip__thumb export-result__thumb" data-shard-slot="export-thumbnail" data-attrif-disabled="!found" title="Click to open. Drag it into another app to share the file."><shard-video id="export-picture"/><span class="export-result__play"><shard-icon name="play-filled"/></span></button>
+      <div class="export-result__file" data-shard-slot="export-file">
+        <div class="export-result__name" data-attr-title="path">{{file}}</div>
+        <div class="export-result__size">{{size_text}}<span class="export-result__over" data-if="over"> (above the size limit)</span></div>
+        <p class="export-result__hint">Drag the picture into another app to share the file.</p>
+      </div>
+    </div>
+    <div class="notice" data-kind="danger" data-if="error != ''" data-shard-slot="export-error"><shard-icon name="warning"/><span class="grow">{{error}}</span></div>
+  </div>
+  <footer data-shard-slot="modal-footer">
+    <div class="export-result__more" data-if="ok" data-shard-slot="export-actions">
+      <button id="export-folder" variant="ghost" icon="folder" data-attrif-disabled="!found">Show in folder</button>
+      <button id="export-delete" variant="ghost" icon="trash-2" data-attrif-disabled="!found" data-attrif-loading="deleting">Delete</button>
+    </div>
+    <button id="export-library" variant="default">Library</button>
+    <button id="export-open" variant="primary" icon="play" data-if="ok" data-attrif-disabled="!found" data-attrif-data-default="ok">Open clip</button>
+    <button variant="primary" data-if="!ok" data-close data-attrif-data-default="!ok">Keep editing</button>
+  </footer>
+</div>
