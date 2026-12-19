@@ -71,6 +71,7 @@ bool draw(const Kind& kind, const Shot& shot, PixelImage& out, std::string& api)
   const auto ui = Runtime::create(options, error);
   if (!ui) {
     std::printf("%s: %s\n", kind.name, error.c_str());
+    api = error;
     return false;
   }
   registerWidgets(*ui);
@@ -133,7 +134,12 @@ int main(int argc, char** argv)
     for (const Kind& kind : kKinds) {
       PixelImage image;
       std::string api;
-      CHECK(draw(kind, shot, image, api));
+      if (!draw(kind, shot, image, api)) {
+        // Windows itself only has OpenGL 1.1. Without a graphics driver there
+        // is no second renderer to compare with.
+        CHECK(kind.opengl && !reference.rgba.empty() && api.find("OpenGL driver has no") != std::string::npos);
+        continue;
+      }
       if (!folder.empty())
         CHECK(encodePng(folder + "/" + shot.name + "-" + kind.name + ".png", image));
       if (!named)

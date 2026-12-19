@@ -117,7 +117,8 @@ struct Application {
   {
     return std::find(texts.begin(), texts.end(), text) != texts.end();
   }
-  bool until(const std::function<bool()>& done, std::chrono::milliseconds timeout = 20s) { return loop.until(done, timeout); }
+  // Longer than the core waits for an encoder that is behind (30 s).
+  bool until(const std::function<bool()>& done, std::chrono::milliseconds timeout = 45s) { return loop.until(done, timeout); }
   // Asks and waits for the answer.
   template <class T, class Call> T ask(Call call)
   {
@@ -183,6 +184,9 @@ void testWithRealCore(const std::string& core)
   CHECK(!app.keyboard->watched.empty());
   app.press(0x77);
   CHECK(app.until([&] { return services.library().clips().size() == 1; }));
+  if (services.library().clips().empty()) // what the core said about it
+    for (const auto& line : services.diagnostics().consoleHistory())
+      std::printf("  %s\n", line.text.c_str());
   CHECK(app.said(app.popups, "Saved last 3 seconds"));
   if (services.library().clips().empty())
     return;

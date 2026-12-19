@@ -31,14 +31,31 @@ std::wstring lower(std::wstring text)
   return text;
 }
 
+// A folder can have a second, short name such as "C:\Users\LONGNA~1", and
+// programs pass on either of them. Only what exists has a long name to ask for,
+// so the part that is gone is kept as it is.
+std::wstring comparable(const fs::path& path)
+{
+  std::wstring text = path.lexically_normal().make_preferred().wstring();
+  while (!text.empty() && text.back() == L'\\')
+    text.pop_back();
+  if (text.find(L'~') == std::wstring::npos)
+    return lower(text);
+  for (size_t end = text.size(); end != std::wstring::npos && end > 0; end = text.rfind(L'\\', end - 1)) {
+    const std::wstring known = text.substr(0, end);
+    std::wstring full(GetLongPathNameW(known.c_str(), nullptr, 0), L'\0');
+    const DWORD length = full.empty() ? 0 : GetLongPathNameW(known.c_str(), full.data(), static_cast<DWORD>(full.size()));
+    if (length > 0 && length < full.size())
+      return lower(full.substr(0, length) + text.substr(end));
+  }
+  return lower(text);
+}
+
 } // namespace
 
 bool pathInside(const fs::path& file, const fs::path& folder)
 {
-  std::wstring base = lower(folder.lexically_normal().make_preferred().wstring());
-  while (!base.empty() && base.back() == L'\\')
-    base.pop_back();
-  const std::wstring path = lower(fs::path(file).lexically_normal().make_preferred().wstring());
+  const std::wstring base = comparable(folder), path = comparable(file);
   return !base.empty() && path.size() > base.size() && path.starts_with(base) && path[base.size()] == L'\\';
 }
 

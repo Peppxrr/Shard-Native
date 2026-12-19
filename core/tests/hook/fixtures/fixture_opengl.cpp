@@ -27,7 +27,9 @@ public:
     if (!index || !SetPixelFormat(dc_, index, &format))
       return false;
     context_ = wglCreateContext(dc_);
-    return context_ && wglMakeCurrent(dc_, context_);
+    // Without a graphics driver Windows draws OpenGL 1.1 itself. That has
+    // nothing the hook could copy a picture with.
+    return context_ && wglMakeCurrent(dc_, context_) && wglGetProcAddress("glBlitFramebuffer");
   }
 
   bool resize(int, int) override { return true; }

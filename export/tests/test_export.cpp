@@ -12,6 +12,7 @@
 #include "test_util.h"
 #include "video_reader.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -537,7 +538,11 @@ void testFailures(const shardtest::TempDir& dir)
     const Run done = run(job);
     CHECK(done.outcome.ok);
     CHECK_EQ(done.outcome.encoder, std::string("libx264"));
-    CHECK_EQ(done.outcome.fallbacks.size(), size_t(1));
+    // A PC without any GPU decoder reports that as well.
+    const auto& fallbacks = done.outcome.fallbacks;
+    CHECK_EQ(std::count_if(fallbacks.begin(), fallbacks.end(), [&](const auto& f) { return f.starts_with(encoder + ":"); }), 1);
+    CHECK(std::all_of(fallbacks.begin(), fallbacks.end(),
+                      [&](const auto& f) { return f.starts_with(encoder + ":") || f.starts_with("hwdecode "); }));
   }
 
   // Errors a user can run into.
