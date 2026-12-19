@@ -33,8 +33,10 @@ try {
   Invoke-WebRequest -Uri $pins.ffmpeg.url -OutFile $tarball -UseBasicParsing
   $actual = (Get-FileHash -LiteralPath $tarball -Algorithm SHA256).Hash.ToLowerInvariant()
   if ($actual -ne $pins.ffmpeg.sha256.ToLowerInvariant()) { throw "FFmpeg source SHA-256 mismatch: $actual" }
-  & "$env:SystemRoot\System32\tar.exe" -xf $tarball -C $work
-  if ($LASTEXITCODE -ne 0) { throw "tar failed ($LASTEXITCODE)" }
+  # Not the tar.exe of Windows: before Windows 11 it cannot read .xz by itself.
+  Push-Location $work
+  try { & cmake -E tar xf $tarball } finally { Pop-Location }
+  if ($LASTEXITCODE -ne 0) { throw "Unpacking $tarball failed ($LASTEXITCODE)" }
   $source = Join-Path $work "ffmpeg-$($pins.ffmpeg.version)"
 
   $include = Join-Path $final "include"
