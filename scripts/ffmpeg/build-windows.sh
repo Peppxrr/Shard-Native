@@ -66,7 +66,16 @@ for package in "${packages[@]}"; do
       cp "$file" "$name/licenses/$package/"
     done
 done
-for package in x264 x265 dav1d svt-av1 libvpl zlib; do
+# The packages of x264 and x265 have no licence file. Their headers begin with
+# the copyright and the licence, whose text comes with FFmpeg.
+for package in x264 x265; do
+  mkdir -p "$name/licenses/$package"
+  sed '/\*\//q' "$MINGW_PREFIX/include/$package.h" > "$name/licenses/$package/NOTICE"
+  grep -q 'either version 2 of the License, or' "$name/licenses/$package/NOTICE" ||
+    { echo "$package.h does not name the GNU GPL v2 or later as its licence" >&2; exit 1; }
+  cp "ffmpeg-$ver/COPYING.GPLv2" "$name/licenses/$package/COPYING"
+done
+for package in x264 x265 dav1d svt-av1 libvpl zlib libgcc libstdc++; do
   [[ -d "$name/licenses/$package" ]] || { echo "no licence files found for $package" >&2; exit 1; }
 done
 {
