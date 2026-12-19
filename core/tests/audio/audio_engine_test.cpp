@@ -84,6 +84,9 @@ public:
 private:
   void run(int delayMs)
   {
+    // The priority of a real capture thread. Without it a busy machine holds
+    // this one up while the mixer goes on, which sounds like a lost device.
+    const ThreadRole role(ThreadRole::Role::Capture, "test: audio capture");
     std::this_thread::sleep_for(std::chrono::milliseconds(delayMs));
     if (broken_)
       return;
@@ -289,7 +292,8 @@ void testRoutingAndLifetime()
   rows[1].gain = 1;
   engine->setSources(rows);
   CHECK(reaches(recorder, {0.3f, 0.1f, 0.2f}));
-  CHECK(near(recorder.range(1).first, 0.1f) && near(recorder.range(1).second, 0.1f));
+  CHECK_VALUE(recorder.range(1).first, near(recorder.range(1).first, 0.1f));
+  CHECK_VALUE(recorder.range(1).second, near(recorder.range(1).second, 0.1f));
 
   // Disabled: its mix stays, its device closes, the other row never notices.
   rows[1].enabled = false;
@@ -300,7 +304,8 @@ void testRoutingAndLifetime()
   rows[1].enabled = true;
   engine->setSources(rows);
   CHECK(reaches(recorder, {0.3f, 0.1f, 0.2f}));
-  CHECK(near(recorder.range(1).first, 0.1f) && near(recorder.range(1).second, 0.1f));
+  CHECK_VALUE(recorder.range(1).first, near(recorder.range(1).first, 0.1f));
+  CHECK_VALUE(recorder.range(1).second, near(recorder.range(1).second, 0.1f));
 
   // Reordered: streams move to their new mixes without reopening.
   engine->setSources({rows[1], rows[0]});
