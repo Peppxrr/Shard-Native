@@ -49,6 +49,7 @@ Shell::Shell(Runtime& runtime) : runtime_(runtime)
   subscriptions_.push_back(editor::runningExportChanged().subscribe([this] { showExport(); }));
   frame_ = runtime_.onFrame([this] { return layout(); });
   bind();
+  nameToggle();
   refresh();
 }
 
@@ -72,8 +73,8 @@ void Shell::bind()
   data.Bind("failed", &shown_.failed);
   data.Bind("saving", &shown_.saving);
   data.Bind("can_save", &shown_.canSave);
+  data.Bind("save_title", &shown_.saveTitle);
   data.Bind("save_label", &shown_.saveLabel);
-  data.Bind("save_length", &shown_.saveLength);
   data.Bind("recording", &shown_.recording);
   data.Bind("can_record", &shown_.canRecord);
   data.Bind("record_time", &shown_.recordTime);
@@ -84,6 +85,7 @@ void Shell::bind()
   data.Bind("update", &shown_.update);
   data.Bind("update_ready", &shown_.updateReady);
   data.Bind("update_label", &shown_.updateLabel);
+  data.Bind("sidebar_label", &shown_.sidebarLabel);
   data.Bind("exporting", &shown_.exporting);
   data.Bind("export_text", &shown_.exportText);
   data.Bind("export_title", &shown_.exportTitle);
@@ -95,6 +97,7 @@ void Shell::bind()
   on("toggle_sidebar", [this] {
     collapsed_ = !collapsed_;
     remember("shell.collapsed", collapsed_);
+    nameToggle();
   });
   on("save", [this] {
     if (shown_.canSave && !shown_.saving)
@@ -123,6 +126,12 @@ void Shell::bind()
   model_ = data.GetModelHandle();
 }
 
+void Shell::nameToggle()
+{
+  shown_.sidebarLabel = collapsed_ ? "Expand sidebar" : "Collapse sidebar";
+  model_.DirtyVariable("sidebar_label");
+}
+
 void Shell::refresh()
 {
   auto& all = services();
@@ -138,8 +147,9 @@ void Shell::refresh()
   shown_.tooltip = shown_.name + "\n" + shown_.state;
   shown_.saving = capture.saving;
   shown_.canSave = capture.available && capture.replayActive && capture.bufferedSeconds >= 1;
-  shown_.saveLabel = "Save " + lastSeconds(clipSeconds_);
-  shown_.saveLength = util::formatDuration(clipSeconds_);
+  shown_.saveTitle = "Save " + lastSeconds(clipSeconds_);
+  // Without "last": a length such as "12m 30s" has no room for it.
+  shown_.saveLabel = "Save " + util::formatDuration(clipSeconds_);
   shown_.recording = capture.recording;
   shown_.canRecord = capture.available && (capture.recording || capture.subject.kind != "none");
 
@@ -194,6 +204,10 @@ bool Shell::layout()
   Rml::Element* app = document ? document->GetElementById("app") : nullptr;
   if (!app)
     return false;
+  // The Capture page may have chosen another length.
+  const bool otherLength = recall("capture.clip-seconds", 60.0) != clipSeconds_;
+  if (otherLength)
+    refresh();
   const float width = static_cast<float>(runtime_.context().GetDimensions().x) / runtime_.scale();
   const bool room = width >= kFullSidebarFrom;
   const char* state = room && !collapsed_ ? "full" : "rail";
@@ -205,7 +219,7 @@ bool Shell::layout()
     else
       app->RemoveAttribute("data-room");
   }
-  return false;
+  return otherLength;
 }
 
 } // namespace shard::ui::app

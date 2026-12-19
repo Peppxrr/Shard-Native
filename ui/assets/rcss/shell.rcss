@@ -14,7 +14,7 @@ body[data-height="short"] .page-scroll { padding-top: var(--sp-3); padding-botto
   display: flex; flex: 0 0 auto; flex-direction: column; width: var(--sidebar-w); height: 100%;
   background-color: var(--bg-1); border-right: 1px var(--stroke);
 }
-.brand { display: flex; flex: 0 0 auto; align-items: center; height: var(--titlebar-h); padding: 0 var(--sp-2) 0 var(--sp-4); gap: 10dp; }
+.brand { display: flex; flex: 0 0 auto; align-items: center; height: var(--titlebar-h); padding: 0 var(--sp-4); gap: 10dp; }
 .brand img { width: 20dp; height: 20dp; }
 .brand span { flex: 1 1 0; font-weight: 600; }
 .nav { display: flex; flex: 0 0 auto; flex-direction: column; gap: 2dp; padding: var(--sp-1) var(--sp-2); }
@@ -26,10 +26,12 @@ body[data-height="short"] .page-scroll { padding-top: var(--sp-3); padding-botto
 .nav__item[aria-current="page"] { background-color: var(--bg-3); color: var(--fg); }
 .nav__item shard-icon, .side-button shard-icon { width: 16dp; height: 16dp; }
 .side-button {
-  display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32dp; height: 32dp;
+  display: none; flex: 0 0 auto; align-items: center; justify-content: center; width: 32dp; height: 32dp;
   border-radius: var(--r-sm); color: var(--fg-3);
 }
 .side-button:hover { background-color: var(--bg-3); color: var(--fg); }
+/* A window without room for the whole sidebar has no choice to offer. */
+#app[data-room] .side-button { display: flex; }
 .sidebar__space { flex: 1 1 0; min-height: 0; }
 
 .sidebar__part { flex: 0 0 auto; padding: var(--sp-3); border-top: 1px var(--stroke); }
@@ -37,6 +39,7 @@ body[data-height="short"] .page-scroll { padding-top: var(--sp-3); padding-botto
 .live { display: flex; flex-direction: column; gap: var(--sp-3); }
 .live__who { display: flex; align-items: center; gap: 10dp; }
 .live__name { font-weight: 600; }
+.live--recording .live__state { color: var(--danger); }
 .live__actions { display: flex; gap: var(--sp-2); }
 .live__actions > .btn--primary, .live__actions .split { flex: 1 1 0; }
 body[data-page="capture"] .live { display: none; }
@@ -57,7 +60,8 @@ body[data-page="capture"] .live { display: none; }
 .export-line__cancel:hover { color: var(--fg); }
 .export-line__cancel shard-icon { display: block; width: 16dp; height: 16dp; }
 .console-launcher shard-icon { width: 16dp; height: 16dp; }
-.storage-line { display: block; width: 100%; text-align: left; cursor: pointer; }
+.sidebar__foot { display: flex; align-items: center; gap: var(--sp-2); min-height: 32dp; }
+.storage-line { display: block; flex: 1 1 0; min-width: 0; text-align: left; cursor: pointer; }
 .storage-line:hover .sidebar__text { color: var(--fg-2); }
 .storage-line shard-meter { margin-top: var(--sp-2); }
 
@@ -71,7 +75,7 @@ body[data-page="capture"] .live { display: none; }
 /* The rail: narrow windows, or the user's choice. */
 #app[data-sidebar="rail"] .sidebar { width: 56dp; }
 #app[data-sidebar="rail"] .brand { padding: 0; justify-content: center; }
-#app[data-sidebar="rail"] .brand span, #app[data-sidebar="rail"] .brand .side-button { display: none; }
+#app[data-sidebar="rail"] .brand span { display: none; }
 #app[data-sidebar="rail"] .nav__item { width: 40dp; height: 38dp; padding: 0; justify-content: center; }
 #app[data-sidebar="rail"] .nav__item span { display: none; }
 #app[data-sidebar="rail"] .sidebar__part { padding: var(--sp-2); }
@@ -82,21 +86,21 @@ body[data-page="capture"] .live { display: none; }
 #app[data-sidebar="rail"] .live__actions .split { flex: 0 0 auto; }
 #app[data-sidebar="rail"] .live__actions .split .btn { border-radius: var(--r-sm); }
 #app[data-sidebar="rail"] .live__actions .btn shard-icon { margin: 0; }
-/* The clock of a recording takes the room of the words. */
-#app[data-sidebar="full"] .live:not(.live--recording) .live__save-icon { display: none; }
+#app[data-sidebar="full"] .live__save-icon { display: none; }
 #app[data-sidebar="rail"] .console-launcher { width: 40dp; height: 36dp; justify-content: center; }
 #app[data-sidebar="rail"] .console-launcher:hover, #app[data-sidebar="rail"] .console-launcher[aria-current="page"] { background-color: var(--bg-3); }
 #app[data-sidebar="rail"] .update-notice__open { width: 40dp; height: 36dp; justify-content: center; border-radius: var(--r-sm); }
 #app[data-sidebar="rail"] .update-notice__open:hover { background-color: var(--bg-3); }
 #app[data-sidebar="rail"] .update-notice__open span, #app[data-sidebar="rail"] .update-notice__close { display: none; }
 #app[data-sidebar="rail"] .console-launcher span { display: none; }
+#app[data-sidebar="rail"] .sidebar__foot { flex-direction: column; min-height: 0; }
+#app[data-sidebar="rail"] .storage-line { flex: 0 0 auto; width: 40dp; }
 #app[data-sidebar="rail"] .storage-line .sidebar__text { display: none; }
+#app[data-sidebar="rail"] .side-button { width: 40dp; height: 36dp; }
 #app[data-sidebar="rail"] .storage-line shard-meter { margin: var(--sp-1) 0; }
 #app[data-sidebar="rail"] .export-line__head { height: 36dp; justify-content: center; }
 #app[data-sidebar="rail"] .export-line .sidebar__text { display: none; }
 #app[data-sidebar="rail"] .export-line__cancel { margin: 0; }
-.rail-only { display: none; }
-#app[data-sidebar="rail"][data-room] .rail-only { display: flex; }
 
 /* --- page bar ------------------------------------------------------------ */
 shard-bar {

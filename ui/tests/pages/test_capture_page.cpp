@@ -102,21 +102,125 @@ void testSaveMenu()
   CHECK_EQ(shown(ui, "[data-shard-component=\"capture-button\"] .live__label"), label);
 }
 
-// A running clock must not push the words beside it out of their button.
+// A recording shows its clock and leaves the buttons as wide as they were.
 void testSaveWhileRecording()
 {
   App app("recording", 1280, 800, "library");
   Runtime& ui = app.ui();
   picture(ui, "sidebar-recording");
   const std::string save = "[data-shard-component=\"capture-button\"]";
-  CHECK_EQ(shown(ui, save + " .live__label"), util::formatDuration(app::recall("capture.clip-seconds", 60.0)));
-  CHECK(visible(ui, save + " .live__save-icon"));
-  const auto inside = [&](const std::string& inner, const std::string& outer) {
-    const auto a = dom::rectOf(uitest::find(ui, inner)), b = dom::rectOf(uitest::find(ui, outer));
-    return a.x >= b.x && a.x + a.width <= b.x + b.width;
+  CHECK_EQ(shown(ui, save + " .live__label"), "Save " + util::formatDuration(app::recall("capture.clip-seconds", 60.0)));
+  CHECK(shown(ui, ".live__state").starts_with("Recording "));
+  const std::string record = ".live [data-shard-component=\"record-button\"]";
+  const float width = dom::rectOf(uitest::find(ui, record)).width;
+  uitest::click(ui, record);
+  settle(ui);
+  CHECK(shown(ui, ".live__state").ends_with(" ready to save"));
+  CHECK_EQ(dom::rectOf(uitest::find(ui, record)).width, width);
+}
+
+// Every length fits on the button, also one with minutes and seconds. The
+// tooltip has all of it.
+void testSaveLabel()
+{
+  for (const char* scenario : {"replay", "recording"}) {
+    App app(scenario, 1280, 800, "library");
+    Runtime& ui = app.ui();
+    const std::string save = "[data-shard-component=\"capture-button\"]";
+    for (const double seconds : {190.0, 590.0, 3545.0, 60.0}) {
+      app::remember("capture.clip-seconds", seconds);
+      settle(ui);
+      const std::string length = util::formatDuration(seconds);
+      CHECK_EQ(shown(ui, save + " .live__label"), "Save " + length);
+      CHECK_EQ(uitest::attribute(ui, save, "title"), "Save last " + length);
+      const auto label = dom::rectOf(uitest::find(ui, save + " .live__label")), button = dom::rectOf(uitest::find(ui, save));
+      CHECK(label.x >= button.x + 2 && label.right() <= button.right() - 2);
+      if (seconds == 190)
+        picture(ui, std::string("save-label-") + scenario);
+    }
+  }
+}
+
+// The length is taken hold of and dragged, also from far outside its edge.
+void testDrag()
+{
+  App app("replay", 1600, 1000, "capture");
+  Runtime& ui = app.ui();
+  const double longest = app::services().capture().status().maxSeconds;
+  const auto track = dom::rectOf(uitest::find(ui, "#buffer"));
+  const auto chosen = [] { return app::recall("capture.clip-seconds", 60.0); };
+  const auto at = [&](double seconds) {
+    return Rml::Vector2f{track.right() - static_cast<float>(seconds / longest) * track.width, track.y + 30};
   };
-  CHECK(inside(save + " .live__label", save));
-  CHECK(inside("[data-shard-component=\"record-button\"] .live__label", "[data-shard-component=\"record-button\"]"));
+  const auto button = [&](bool down) {
+    const Runtime::Scope scope(ui);
+    if (down)
+      ui.context().ProcessMouseButtonDown(0, 0);
+    else
+      ui.context().ProcessMouseButtonUp(0, 0);
+  };
+  const auto drag = [&](Rml::Vector2f to) {
+    uitest::moveTo(ui, to);
+    ui.step(0.02);
+  };
+  const auto grip = dom::rectOf(uitest::find(ui, "#buffer .buffer__grip"));
+  CHECK(grip.width > 3 && std::abs(grip.x + grip.width / 2 - at(chosen()).x) < 4);
+  drag({grip.x + grip.width / 2, grip.y + grip.height / 2});
+  button(true);
+  std::vector<double> seen;
+  for (const double seconds : {100.0, 150.0, 230.0}) {
+    drag(at(seconds));
+    seen.push_back(chosen());
+    CHECK(std::abs(chosen() - seconds) <= 10);
+  }
+  CHECK(seen[0] < seen[1] && seen[1] < seen[2]);
+  settle(ui);
+  picture(ui, "dragged");
+  CHECK(std::abs(dom::rectOf(uitest::find(ui, "#buffer .buffer__clip")).x - at(chosen()).x) < 3);
+  // Beyond either end it stops there, whatever the mouse is over.
+  drag({track.right() + 200, track.y + 300});
+  CHECK_EQ(chosen(), 5.0);
+  drag({1, track.y - 60});
+  CHECK_EQ(chosen(), longest);
+  drag(at(120));
+  button(false);
+  CHECK_EQ(chosen(), 120.0);
+  drag(at(300));
+  CHECK_EQ(chosen(), 120.0);
+}
+
+// The button that folds the sidebar is at its foot, away from the pages, in
+// both forms. A window without room for the whole sidebar has none.
+void testSidebarButton()
+{
+  {
+    App narrow("replay", 900, 700, "library");
+    CHECK(!visible(narrow.ui(), "#toggle-sidebar"));
+  }
+  App app("replay", 1280, 800, "library");
+  Runtime& ui = app.ui();
+  const auto state = [&] { return uitest::attribute(ui, "#app", "data-sidebar"); };
+  const auto inPlace = [&] {
+    const auto button = dom::rectOf(uitest::find(ui, "#toggle-sidebar")), side = dom::rectOf(uitest::find(ui, ".sidebar"));
+    const auto last = dom::rectOf(uitest::find(ui, "[data-shard-nav=\"settings\"]"));
+    return button.x >= side.x && button.right() <= side.right() && button.bottom() > side.bottom() - 60 && button.y > last.bottom() + 100;
+  };
+  CHECK_EQ(state(), std::string("full"));
+  CHECK_EQ(uitest::count(ui, ".nav button"), 4);
+  CHECK(inPlace());
+  CHECK_EQ(uitest::attribute(ui, "#toggle-sidebar", "title"), std::string("Collapse sidebar"));
+  click(ui, "#toggle-sidebar");
+  CHECK_EQ(state(), std::string("rail"));
+  picture(ui, "rail");
+  CHECK_EQ(uitest::count(ui, ".nav button"), 4);
+  CHECK(inPlace());
+  CHECK_EQ(uitest::attribute(ui, "#toggle-sidebar", "title"), std::string("Expand sidebar"));
+  // The way to the Capture page leaves it folded.
+  click(ui, "[data-shard-nav=\"capture\"]");
+  CHECK_EQ(state(), std::string("rail"));
+  CHECK_EQ(ui.document()->GetAttribute<Rml::String>("data-page", ""), std::string("capture"));
+  click(ui, "#toggle-sidebar");
+  CHECK_EQ(state(), std::string("full"));
 }
 
 // At the smallest window size every control stays inside the page.
@@ -222,6 +326,9 @@ void run()
   testLagMark();
   testSaveMenu();
   testSaveWhileRecording();
+  testSaveLabel();
+  testDrag();
+  testSidebarButton();
   testNarrow();
   testMessages();
   testCleanUp();

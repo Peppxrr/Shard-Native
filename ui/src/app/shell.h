@@ -27,6 +27,7 @@ public:
 private:
   void bind();
   void refresh();
+  void nameToggle();
   bool layout(); // before every frame
   void clockTick();
   void showExport();
@@ -41,7 +42,7 @@ private:
 
   // What the sidebar shows.
   struct {
-    std::string name, state, icon, kind, tooltip, saveLabel, saveLength, recordTime, storage, updateLabel, exportText, exportTitle;
+    std::string name, state, icon, kind, tooltip, saveTitle, saveLabel, sidebarLabel, recordTime, storage, updateLabel, exportText, exportTitle;
     bool failed = false, saving = false, canSave = false, recording = false, canRecord = false, storageLimited = false, console = false, update = false, updateReady = false, exporting = false;
     float storagePercent = 0, exportPercent = 0;
   } shown_;

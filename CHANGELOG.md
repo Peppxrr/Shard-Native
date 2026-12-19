@@ -10,6 +10,8 @@ The first native version. Shard is now written in C++ from top to bottom, withou
 - The replay buffer is a timeline: drag on it to choose how much the next clip takes.
 - Rename a clip where its name stands: double-click it, press F2, or choose *Rename* in its menu, the viewer or the editor.
 - A plain trim is exported without encoding the video again, in about two seconds for a minute.
+- The list in the library sorts by every column, and a second click turns the order round.
+- Up to ten audio sources, each on a track of its own. There were five; more than that shared the last one.
 - Themes can move the parts of the window with a layout file, and can be written in the language of the app itself (Theme API 2). Themes for 0.1.x are converted when they load, and Appearance lists what looks different.
 - Recording on Intel graphics with Quick Sync.
 - Uninstalling asks what to keep: everything, only your clips, or nothing.

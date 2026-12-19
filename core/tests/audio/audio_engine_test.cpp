@@ -35,6 +35,7 @@ struct World {
   bool appWindows = true;
   bool devices = true;
   int startDelayMs = 20;
+  int openDelayMs = 0;
 
   static std::string key(const StreamSpec& spec)
   {
@@ -150,6 +151,7 @@ public:
   bool supports(StreamSpec::Kind kind) const override { return kind == StreamSpec::Kind::AppWindow ? world_.appWindows : world_.devices; }
   std::unique_ptr<CaptureStream> open(const StreamSpec& spec, const std::string&, StreamFeed& feed) override
   {
+    std::this_thread::sleep_for(std::chrono::milliseconds(world_.openDelayMs));
     return std::make_unique<FakeStream>(world_, World::key(spec), feed);
   }
   bool processLoopbackSupported() const override { return world_.loopback; }
@@ -314,11 +316,13 @@ void testRoutingAndLifetime()
   CHECK(engine->mixCount() == 1);
   CHECK(reaches(recorder, {0.1f}));
 
-  // Rows past the fifth share mix 5, and the same device may appear twice.
-  engine->setSources({row("output", "b"), row("output", "b"), row("output", "b"), row("output", "b"), row("output", "b"),
-                      row("output", "b")});
-  CHECK(engine->mixCount() == 6);
-  CHECK(reaches(recorder, {0.3f, 0.05f, 0.05f, 0.05f, 0.05f, 0.1f}));
+  // Rows beyond the last track share it, and the same device may appear twice.
+  engine->setSources(std::vector<AudioSourceConfig>(kMaxAudioRows + 1, row("output", "b")));
+  CHECK(engine->mixCount() == kMaxMixes);
+  std::vector<float> all(static_cast<size_t>(kMaxMixes), 0.05f);
+  all.front() = 0.05f * static_cast<float>(kMaxAudioRows + 1);
+  all.back() = 0.1f;
+  CHECK(reaches(recorder, all));
 
   CHECK(recorder.contiguous);
   engine->removeSink(sink);
@@ -329,9 +333,35 @@ void testRoutingAndLifetime()
   // Starts again, and shuts down while running.
   Recorder again;
   engine->addSink(std::ref(again));
-  CHECK(reaches(again, {0.3f, 0.05f, 0.05f, 0.05f, 0.05f, 0.1f}));
+  CHECK(reaches(again, all));
   engine.reset();
   CHECK(world.running().empty());
+}
+
+// Whoever starts listening names the mixes by the rows of that moment. Not one
+// block may come from the rows before, also when the devices of the new ones
+// take long to open.
+void testNewRunHasNewRows()
+{
+  World world;
+  world.levels = {{"out:default", 0.1f}, {"in:mic", 0.2f}, {"out:slow", 0.05f}};
+  auto engine = createEngine(std::make_unique<FakeBackend>(world));
+  const auto desktop = row("output", "default"), mic = row("input", "mic"), slow = row("output", "slow");
+  engine->setSources({desktop, mic});
+  Recorder first;
+  const int before = engine->addSink(std::ref(first));
+  CHECK(reaches(first, {0.3f, 0.1f, 0.2f}));
+  first.resetRange();
+
+  world.openDelayMs = 150; // holds up the thread that builds the new mixes
+  engine->removeSink(before);
+  engine->setSources({mic, desktop, slow});
+  Recorder second;
+  engine->addSink(std::ref(second));
+  CHECK(reaches(second, {0.35f, 0.2f, 0.1f, 0.05f}));
+  CHECK(second.blocks > 3);
+  CHECK(second.range(2).second < 0.15f); // never the microphone; a stream that starts overshoots a little
+  CHECK(first.range(1).second < 0.11f && first.range(1).first > 0.09f); // and no new row in the old run
 }
 
 void testSlowAndMissingDevices()
@@ -490,6 +520,7 @@ void testSinks()
 int main()
 {
   testRoutingAndLifetime();
+  testNewRunHasNewRows();
   testSlowAndMissingDevices();
   testUnsupportedRows();
   testIsolation();

@@ -25,6 +25,7 @@ struct PopoverOptions {
   Align align = Align::Start;
   float gap = 4;           // dp
   bool matchWidth = false; // at least as wide as the anchor
+  float maxHeight = 0;     // dp; it scrolls beyond this. 0: as high as the window allows
   std::string component;   // data-shard-component
   std::string classes;
   std::function<void()> closed;
@@ -66,6 +67,7 @@ public:
     std::function<bool(const Rml::Event&)> key;
     std::function<void()> closed;
     bool fresh = true; // not laid out yet
+    std::function<void()> placed; // once, when it has its place and its final height
   };
   Layer& push(std::unique_ptr<Layer> layer);
   Layer* top() { return layers_.empty() ? nullptr : layers_.back().get(); }

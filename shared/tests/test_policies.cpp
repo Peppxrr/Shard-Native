@@ -87,12 +87,15 @@ void runPolicyTests()
   CHECK(high.replay.maxMb > lowMem.replay.maxMb);
 
   Settings rowsIn = high;
-  rowsIn.audioSources.assign(8, AudioSourceConfig{});
+  rowsIn.audioSources.assign(13, AudioSourceConfig{});
   const Settings withRows = reconcileReplaySettings(rowsIn, high);
   CHECK(withRows.replay.maxMb > high.replay.maxMb);
-  Settings fiveRows = withRows;
-  fiveRows.audioSources.resize(5);
-  CHECK_EQ(replayMemoryMb(withRows, 600), replayMemoryMb(fiveRows, 600));
+  // Every source with a track of its own counts, those that share one do not.
+  Settings allTracks = withRows, oneLess = withRows;
+  allTracks.audioSources.resize(kMaxAudioSources);
+  oneLess.audioSources.resize(kMaxAudioSources - 1);
+  CHECK_EQ(replayMemoryMb(withRows, 600), replayMemoryMb(allTracks, 600));
+  CHECK(replayMemoryMb(oneLess, 600) < replayMemoryMb(allTracks, 600));
 
   Settings grace301In = next;
   grace301In.game.graceSeconds = 301;

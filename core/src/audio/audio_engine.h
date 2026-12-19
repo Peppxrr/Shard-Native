@@ -2,7 +2,7 @@
 //
 // The engine captures every configured row, mixes them on the media clock and
 // hands out fixed 1024-sample stereo float blocks at 48 kHz: mix 0 is the
-// master, configured row i is mix min(i + 1, 5) (audio_isolation.h). Blocks are
+// master, configured row i is mix i + 1 (audio_isolation.h). Blocks are
 // contiguous for as long as the engine runs. The audio thread never waits for
 // video, an encoder or a file.
 //
@@ -10,6 +10,7 @@
 // core keeps neither the microphone nor loopback streams running.
 #pragma once
 
+#include "audio_isolation.h"
 #include "config.h"
 #include "media/packet.h"
 
@@ -26,7 +27,7 @@ namespace shard::audio {
 constexpr int kSampleRate = 48000;
 constexpr int kChannels = 2;
 constexpr int kBlockFrames = 1024;
-constexpr int kMaxMixes = 6;
+constexpr int kMaxMixes = 1 + static_cast<int>(kMaxAudioRows);
 
 struct MixBlock {
   // First sample on the media clock, in samples: round(us * 48000 / 1e6).

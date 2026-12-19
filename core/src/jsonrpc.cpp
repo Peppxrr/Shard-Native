@@ -276,9 +276,11 @@ nlohmann::json Rpc::methodConfigSet(const nlohmann::json& params)
         ring_.start();
     } else if (key == "audio") {
       if (!fullRestart) {
-        sources_.applyAudioSources();
-        if (audioTrackLayoutChanged)
-          restartCaptureOutputs();
+        // A file names its tracks once. What is written under the old names has
+        // to end before sources move to other tracks. If it does not, they stay
+        // where they are until the next encode session.
+        if (!audioTrackLayoutChanged || restartCaptureOutputs())
+          sources_.applyAudioSources();
       }
     } else if (key == "video") {
       if (!fullRestart && encodingChanged)
@@ -294,7 +296,7 @@ nlohmann::json Rpc::methodConfigSet(const nlohmann::json& params)
   return {{"applied", touched}, {"state", buildState()}};
 }
 
-void Rpc::restartCaptureOutputs()
+bool Rpc::restartCaptureOutputs()
 {
   // The ring and the recorder share one encoder session. Both must let go of it
   // before new settings can apply.
@@ -302,13 +304,14 @@ void Rpc::restartCaptureOutputs()
   const bool wasRecording = recordingWanted();
   if (!recorder_.prepareVideoReset()) {
     events_.emit("error", {{"code", "ENCODER_FAIL"}, {"message", "Recording did not stop in time to apply the new settings"}});
-    return;
+    return false;
   }
   // In game-only mode without a game there is nothing to buffer.
   if (ring_.active() || sources_.subject().kind != CaptureSubject::Kind::None)
     ring_.restart();
   if (wasRecording)
     recorder_.start();
+  return true;
 }
 
 bool Rpc::recordingWanted() const

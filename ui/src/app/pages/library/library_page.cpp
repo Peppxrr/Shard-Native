@@ -109,6 +109,7 @@ public:
     data.Bind("game", &query_.game);
     data.Bind("games", &games_);
     data.Bind("sort", &sort_);
+    data.Bind("sort_label", &sortLabel_);
     data.Bind("view", &view_);
     data.Bind("selected", &selected_);
     data.Bind("selected_text", &selectedText_);
@@ -135,10 +136,7 @@ public:
     action("show_tab", [this, text](const auto& a) { showTab(text(a)); });
     action("set_game", [this, text](const auto& a) { setGame(text(a)); });
     action("set_sort", [this, text](const auto& a) { setOrder(orderFromId(text(a))); });
-    action("sort_by", [this, text](const auto& a) {
-      const std::string column = text(a);
-      setOrder(column != "date" ? orderFromId(column) : order_ == ClipOrder::Newest ? ClipOrder::Oldest : ClipOrder::Newest);
-    });
+    action("sort_by", [this, text](const auto& a) { setOrder(orderOfColumn(text(a), order_)); });
     action("set_view", [this, text](const auto& a) { setRows(text(a) == "list"); });
     action("clear_filters", [this](const auto&) { clearFilters(); });
     action("import", [this](const auto&) { importMedal(); });
@@ -368,6 +366,7 @@ private:
       if (tab_ == id)
         query_.source = source;
     sort_ = orderId(order_);
+    sortLabel_ = orderLabel(order_);
     view_ = cells_.rows ? "list" : "grid";
 
     // Places and selection are kept by clip, whatever its position becomes.
@@ -1312,7 +1311,7 @@ private:
   std::vector<std::function<void()>> afterRename_;
 
   // What the RML shows.
-  Rml::String tab_ = "all", search_, sort_ = "newest", view_ = "grid", layout_ = "closed";
+  Rml::String tab_ = "all", search_, sort_ = "newest", sortLabel_, view_ = "grid", layout_ = "closed";
   Rml::String selectedText_, summary_, empty_, emptyText_, emptyKeys_, positionText_, exportText_;
   std::array<int, 5> counts_{};
   std::vector<Rml::String> games_;

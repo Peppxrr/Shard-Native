@@ -143,7 +143,10 @@ std::vector<size_t> queryClips(const std::vector<ClipRecord>& clips, const ClipQ
     result.push_back(i);
   }
   const auto by = [&](auto less) {
-    std::stable_sort(result.begin(), result.end(), [&](size_t a, size_t b) { return less(clips[a], clips[b]); });
+    // Clips that are equal stay in the order of the library both ways.
+    std::stable_sort(result.begin(), result.end(), [&](size_t a, size_t b) {
+      return query.reversed ? less(clips[b], clips[a]) : less(clips[a], clips[b]);
+    });
   };
   switch (query.sort) {
   case ClipSort::Newest:

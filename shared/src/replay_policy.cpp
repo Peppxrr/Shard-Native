@@ -42,7 +42,7 @@ double replayMbPerSecond(const contract::Settings& settings)
     bitrate = 16000;
   else if (video.preset == "custom")
     bitrate = std::max(1.0, video.bitrateKbps ? static_cast<double>(video.bitrateKbps) : 8000.0);
-  const double tracks = 1.0 + std::min<double>(static_cast<double>(settings.audioSources.size()), 5.0);
+  const double tracks = 1.0 + std::min<double>(static_cast<double>(settings.audioSources.size()), kMaxAudioSources);
   return (bitrate + tracks * 160.0) * 1000.0 / 8.0 / (1024.0 * 1024.0) * 1.2;
 }
 

@@ -114,11 +114,16 @@ public:
     const int id = nextSink_++;
     sinks_.push_back({id, std::move(sink)});
     if (sinkCount_++ == 0) {
+      std::shared_ptr<const MixGraph> old;
       {
         std::lock_guard<std::mutex> lock(mutex_);
         running_ = true;
         run_++;
         dirty_ = true;
+        // Sources may have moved to other mixes since the last run. Its graph
+        // must not sound in this one, whose listeners name the mixes anew.
+        // Every node in it still belongs to the control thread.
+        std::swap(published_, old);
       }
       if (!mix_.joinable()) {
         control_ = std::thread([this] { controlLoop(); });
@@ -225,6 +230,8 @@ private:
           return;
         if (run != run_) {
           run = run_;
+          mixer.clear();
+          graph = 0;
           mixer.start(mediaNowUs());
         }
       }
@@ -244,13 +251,20 @@ private:
       const MixBlock& block = mixer.render();
       if (switched)
         controlWake_.notify_all(); // streams of the old graph can be closed
-      dispatch(block);
+      dispatch(block, run);
     }
   }
 
-  void dispatch(const MixBlock& block)
+  void dispatch(const MixBlock& block, uint64_t run)
   {
     std::lock_guard<std::recursive_mutex> sinkLock(sinkMutex_);
+    {
+      // A new run may have begun while this block was waited for. Its listeners
+      // must not get the last block of the old one, with the old mixes.
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (run != run_)
+        return;
+    }
     dispatching_ = true;
     for (size_t i = 0; i < sinks_.size(); i++) {
       if (!sinks_[i].removed)
@@ -485,17 +499,26 @@ private:
     graph->mixCount = plannedMixCount_;
     for (const LiveStream& stream : live_)
       graph->inputs.push_back({stream.node, stream.mixes, stream.waiting ? 0.0f : stream.gain});
+    std::shared_ptr<const MixGraph> current;
+    {
+      std::lock_guard<std::mutex> lock(mutex_);
+      if (dirty_) // newer rows are waiting, perhaps those of a new run; the next pass publishes them
+        return;
+      current = published_;
+    }
     const auto same = [&] {
-      return published_ && published_->mixCount == graph->mixCount &&
-             std::equal(published_->inputs.begin(), published_->inputs.end(), graph->inputs.begin(), graph->inputs.end(),
+      return current && current->mixCount == graph->mixCount &&
+             std::equal(current->inputs.begin(), current->inputs.end(), graph->inputs.begin(), graph->inputs.end(),
                         [](const MixInput& a, const MixInput& b) {
                           return a.node == b.node && a.mixes == b.mixes && a.gain == b.gain;
                         });
     };
-    if (same()) // only this thread writes published_
+    if (same())
       return;
     std::shared_ptr<const MixGraph> old = std::move(graph);
     std::lock_guard<std::mutex> lock(mutex_);
+    if (dirty_)
+      return;
     published_.swap(old);
     publishedId_++;
   }

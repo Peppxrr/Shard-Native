@@ -95,6 +95,9 @@ void testQuery()
   CHECK_EQ(ids({ClipSource::All, "", "", ClipSort::Longest}), std::string("cbad"));
   CHECK_EQ(ids({ClipSource::All, "", "", ClipSort::Largest}), std::string("bcad"));
   CHECK_EQ(ids({ClipSource::All, "", "", ClipSort::Game}), std::string("bdca"));
+  CHECK_EQ(ids({ClipSource::All, "", "", ClipSort::Longest, true}), std::string("dabc"));
+  CHECK_EQ(ids({ClipSource::All, "", "", ClipSort::Largest, true}), std::string("dacb"));
+  CHECK_EQ(ids({ClipSource::All, "", "", ClipSort::Game, true}), std::string("acdb"));
   CHECK_EQ(ids({ClipSource::Recordings, "", ""}), std::string("c"));
   CHECK_EQ(ids({ClipSource::Favorites, "", ""}), std::string("b"));
   CHECK_EQ(ids({ClipSource::All, "Zeta", ""}), std::string("a"));

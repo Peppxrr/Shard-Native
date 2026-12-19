@@ -30,7 +30,7 @@
         <div class="buffer__filled" data-style-width="filled + '%'"></div>
         <div data-for="mark : marks"><div class="buffer__tick" data-style-left="mark.at + '%'" data-if="mark.inner"></div></div>
         <div data-for="loss : losses"><div class="buffer__loss" data-style-left="loss.at + '%'" data-style-width="loss.width + '%'" data-attr-title="loss.text"></div></div>
-        <div class="buffer__clip" data-if="buffering" data-style-width="clip_width + '%'"></div>
+        <div class="buffer__clip" data-if="buffering" data-style-width="clip_width + '%'"><div class="buffer__grip"></div></div>
         <div class="buffer__label" data-if="buffering" data-class-buffer__label--outside="label_outside" data-style-right="label_right + '%'">
           <div class="buffer__name">{{clip_label}}</div>
           <div class="buffer__size">{{clip_size}}</div>

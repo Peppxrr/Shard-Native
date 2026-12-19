@@ -11,12 +11,14 @@ namespace shard::policy {
 inline constexpr double kMaxCaptureSeconds = 2147483647.0;
 inline constexpr double kMinMemoryMb = 256.0;
 inline constexpr double kDecodePrerollSeconds = 2.0;
+// Audio sources that get a track of their own (the core's kMaxAudioRows).
+inline constexpr int kMaxAudioSources = 10;
 
 // Minimum history implied by save_clip hotkeys (at least 30 s).
 double replayHotkeyMinimum(const contract::Settings& settings);
 
 // Encoded-size estimate: matches EncoderManager::effectiveBitrateKbps and the
-// ring's stable audio tracks (master + up to five rows) at 160 kbps each, with
+// ring's audio tracks (master and one per source) at 160 kbps each, with
 // 20% headroom and the two-second decode preroll.
 double replayMbPerSecond(const contract::Settings& settings);
 double replayMemoryMb(const contract::Settings& settings, double seconds);

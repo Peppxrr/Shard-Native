@@ -132,6 +132,26 @@ void testList()
   CHECK_EQ(list.sections()[0].heading, std::string("Bastion Nine"));
   list.build(clips, {}, app::ClipOrder::Longest, now);
   CHECK_EQ(list[0].id, std::string("5"));
+  // The orders that only a column of the list has.
+  const auto ids = [&](app::ClipOrder order) {
+    list.build(clips, {}, order, now);
+    std::string out;
+    for (size_t i = 0; i < list.size(); ++i)
+      out += list[i].id;
+    return out;
+  };
+  clips[1].source = clips[4].source = "recording";
+  clips[2].source = "edited";
+  CHECK_EQ(ids(app::ClipOrder::Shortest), std::string("012345"));
+  CHECK_EQ(ids(app::ClipOrder::Name), std::string("413250"));
+  CHECK_EQ(ids(app::ClipOrder::NameReversed), std::string("052314"));
+  CHECK_EQ(ids(app::ClipOrder::Type), std::string("035214")); // clips, edits, recordings, each as in the library
+  CHECK_EQ(list.sections().size(), size_t(3));
+  CHECK_EQ(list.sections()[1].heading, std::string("Edits"));
+  CHECK_EQ(ids(app::ClipOrder::TypeReversed), std::string("142035"));
+  CHECK_EQ(ids(app::ClipOrder::GameReversed), std::string("135024"));
+  for (int i = 0; i <= static_cast<int>(app::ClipOrder::TypeReversed); ++i)
+    CHECK(app::orderFromId(app::orderId(static_cast<app::ClipOrder>(i))) == static_cast<app::ClipOrder>(i));
   // The day changes while the app is open.
   list.build(clips, {}, app::ClipOrder::Newest, now);
   CHECK(list.build(clips, {}, app::ClipOrder::Newest, now + 24 * hour));
@@ -198,6 +218,36 @@ void testOrders(Runtime& ui)
 
   click(ui, "#view button[value=\"list\"]");
   CHECK_EQ(uitest::attribute(ui, "#clips", "mode"), std::string("list"));
+  // Every column sorts, and a second click turns the order round. The menu has
+  // no more entries for that, but says what the order is.
+  struct Expected {
+    const char *column, *first, *firstArrow, *firstText, *second, *secondText;
+  };
+  for (const Expected& e : {Expected{".library-column--name", "name", "ascending", "Name", "name-reversed", "Name, Z to A"},
+                            {".clip__cell--type", "type", "ascending", "Type", "type-reversed", "Type, Z to A"},
+                            {".clip__cell--game", "game", "ascending", "Game", "game-reversed", "Game, Z to A"},
+                            {".clip__cell--length", "longest", "descending", "Longest", "shortest", "Shortest"},
+                            {".clip__cell--size", "largest", "descending", "Largest", "smallest", "Smallest"}}) {
+    const std::string column = std::string(".library-columns ") + e.column;
+    const auto edge = [&] { return cell(ui, 0)->GetAttribute<Rml::String>("aria-label", ""); };
+    click(ui, column);
+    CHECK_EQ(uitest::attribute(ui, "#sort", "value"), std::string(e.first));
+    CHECK_EQ(uitest::attribute(ui, column, "data-sorted"), std::string(e.firstArrow));
+    CHECK_EQ(shown(ui, "#sort .shard-select__value"), std::string(e.firstText));
+    const std::string top = edge();
+    click(ui, column);
+    CHECK_EQ(uitest::attribute(ui, "#sort", "value"), std::string(e.second));
+    CHECK(uitest::attribute(ui, column, "data-sorted") != e.firstArrow);
+    CHECK_EQ(shown(ui, "#sort .shard-select__value"), std::string(e.secondText));
+    Rml::Element* text = uitest::find(ui, "#sort .shard-select__value");
+    CHECK(text->GetScrollWidth() <= text->GetClientWidth() + 1);
+    CHECK(edge() != top);
+    CHECK_EQ(uitest::count(ui, ".library-columns [data-sorted=\"ascending\"], .library-columns [data-sorted=\"descending\"]"), 1);
+  }
+  click(ui, "#sort");
+  CHECK_EQ(uitest::count(ui, ".menu__item"), 7);
+  CHECK(menuItem(ui, "Smallest") == nullptr);
+  press(ui, KI_ESCAPE);
   click(ui, ".library-column.clip__cell--length");
   CHECK_EQ(part(ui, 0, ".clip__cell--length"), longest);
   CHECK_EQ(uitest::attribute(ui, "#sort", "value"), std::string("longest"));

@@ -11,24 +11,59 @@ namespace shard::ui::app {
 
 namespace {
 
-constexpr std::array<std::pair<ClipOrder, const char*>, 7> kOrders = {{{ClipOrder::Newest, "newest"},
-                                                                       {ClipOrder::Oldest, "oldest"},
-                                                                       {ClipOrder::Longest, "longest"},
-                                                                       {ClipOrder::Largest, "largest"},
-                                                                       {ClipOrder::Favorites, "favorites"},
-                                                                       {ClipOrder::Game, "game"},
-                                                                       {ClipOrder::Name, "name"}}};
+struct OrderNames {
+  ClipOrder order;
+  const char* id;
+  const char* label; // only for those that are not in the menu
+};
+constexpr OrderNames kOrders[] = {
+    {ClipOrder::Newest, "newest", ""},
+    {ClipOrder::Oldest, "oldest", ""},
+    {ClipOrder::Longest, "longest", ""},
+    {ClipOrder::Largest, "largest", ""},
+    {ClipOrder::Favorites, "favorites", ""},
+    {ClipOrder::Game, "game", ""},
+    {ClipOrder::Name, "name", ""},
+    {ClipOrder::Shortest, "shortest", "Shortest"},
+    {ClipOrder::Smallest, "smallest", "Smallest"},
+    {ClipOrder::GameReversed, "game-reversed", "Game, Z to A"},
+    {ClipOrder::NameReversed, "name-reversed", "Name, Z to A"},
+    {ClipOrder::Type, "type", "Type"},
+    {ClipOrder::TypeReversed, "type-reversed", "Type, Z to A"},
+};
 
-services::ClipSort sortOf(ClipOrder order)
+struct Column {
+  const char* id;
+  ClipOrder first, second;
+};
+constexpr Column kColumns[] = {
+    {"name", ClipOrder::Name, ClipOrder::NameReversed},   {"type", ClipOrder::Type, ClipOrder::TypeReversed},
+    {"game", ClipOrder::Game, ClipOrder::GameReversed},   {"date", ClipOrder::Newest, ClipOrder::Oldest},
+    {"length", ClipOrder::Longest, ClipOrder::Shortest}, {"size", ClipOrder::Largest, ClipOrder::Smallest},
+};
+
+void setSort(services::ClipQuery& query, ClipOrder order)
 {
+  using services::ClipSort;
+  query.sort = ClipSort::Newest;
+  query.reversed = false;
   switch (order) {
-  case ClipOrder::Oldest: return services::ClipSort::Oldest;
-  case ClipOrder::Longest: return services::ClipSort::Longest;
-  case ClipOrder::Largest: return services::ClipSort::Largest;
-  case ClipOrder::Favorites: return services::ClipSort::Favorites;
-  case ClipOrder::Game: return services::ClipSort::Game;
-  default: return services::ClipSort::Newest;
+  case ClipOrder::Oldest: query.sort = ClipSort::Oldest; break;
+  case ClipOrder::Favorites: query.sort = ClipSort::Favorites; break;
+  case ClipOrder::Shortest: query.reversed = true; [[fallthrough]];
+  case ClipOrder::Longest: query.sort = ClipSort::Longest; break;
+  case ClipOrder::Smallest: query.reversed = true; [[fallthrough]];
+  case ClipOrder::Largest: query.sort = ClipSort::Largest; break;
+  case ClipOrder::GameReversed: query.reversed = true; [[fallthrough]];
+  case ClipOrder::Game: query.sort = ClipSort::Game; break;
+  default: break; // newest; by name and by type are sorted here
   }
+}
+
+// The plural of what stands in the column: "Clip", "Edit" or "Recording".
+const char* typeHeading(const contract::ClipRecord& clip)
+{
+  return clip.source == "recording" ? "Recordings" : clip.source == "edited" ? "Edits" : "Clips";
 }
 
 const char* weekday(double ms)
@@ -50,17 +85,33 @@ bool digit(char c) { return c >= '0' && c <= '9'; }
 
 const char* orderId(ClipOrder order)
 {
-  for (const auto& [value, id] : kOrders)
-    if (value == order)
-      return id;
+  for (const OrderNames& names : kOrders)
+    if (names.order == order)
+      return names.id;
   return "newest";
+}
+
+const char* orderLabel(ClipOrder order)
+{
+  for (const OrderNames& names : kOrders)
+    if (names.order == order)
+      return names.label;
+  return "";
+}
+
+ClipOrder orderOfColumn(const std::string& column, ClipOrder current)
+{
+  for (const Column& c : kColumns)
+    if (column == c.id)
+      return current == c.first ? c.second : c.first;
+  return current;
 }
 
 ClipOrder orderFromId(const std::string& id)
 {
-  for (const auto& [value, name] : kOrders)
-    if (id == name)
-      return value;
+  for (const OrderNames& names : kOrders)
+    if (id == names.id)
+      return names.order;
   return ClipOrder::Newest;
 }
 
@@ -85,13 +136,15 @@ bool hasAutomaticName(const std::string& stem)
 bool ClipList::build(const std::vector<contract::ClipRecord>& clips, const services::ClipQuery& query, ClipOrder order, double now)
 {
   services::ClipQuery wanted = query;
-  wanted.sort = sortOf(order);
+  setSort(wanted, order);
   std::vector<size_t> matches = services::queryClips(clips, wanted, [this](double ms) { return dateTime(ms); });
-  if (order == ClipOrder::Name) {
-    std::vector<std::string> names(clips.size());
+  const bool byName = order == ClipOrder::Name || order == ClipOrder::NameReversed;
+  if (byName || order == ClipOrder::Type || order == ClipOrder::TypeReversed) {
+    const bool reversed = order == ClipOrder::NameReversed || order == ClipOrder::TypeReversed;
+    std::vector<std::string> keys(clips.size());
     for (const size_t i : matches)
-      names[i] = services::lowerText(stem(clips[i]));
-    std::stable_sort(matches.begin(), matches.end(), [&](size_t a, size_t b) { return names[a] < names[b]; });
+      keys[i] = byName ? services::lowerText(stem(clips[i])) : typeHeading(clips[i]);
+    std::stable_sort(matches.begin(), matches.end(), [&](size_t a, size_t b) { return reversed ? keys[b] < keys[a] : keys[a] < keys[b]; });
   }
 
   std::vector<contract::ClipRecord> listed;
@@ -159,10 +212,16 @@ std::string ClipList::heading(const contract::ClipRecord& clip) const
 {
   switch (order_) {
   case ClipOrder::Longest: return "Longest first";
+  case ClipOrder::Shortest: return "Shortest first";
   case ClipOrder::Largest: return "Largest first";
+  case ClipOrder::Smallest: return "Smallest first";
   case ClipOrder::Favorites: return clip.protectedClip ? "Favorites" : "Other clips";
-  case ClipOrder::Game: return services::clipDisplayName(clip);
+  case ClipOrder::Game:
+  case ClipOrder::GameReversed: return services::clipDisplayName(clip);
   case ClipOrder::Name: return "By name";
+  case ClipOrder::NameReversed: return "By name, Z to A";
+  case ClipOrder::Type:
+  case ClipOrder::TypeReversed: return typeHeading(clip);
   default: break;
   }
   const std::string day = date(clip.createdAt);

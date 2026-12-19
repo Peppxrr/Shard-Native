@@ -13,11 +13,13 @@
 [data-width="narrow"] [data-shard-page="capture"] .session__actions shard-segmented > div { flex: 1 0 auto; }
 [data-width="narrow"] [data-shard-page="capture"] .session__actions .segment { display: block; text-align: center; }
 
-[data-shard-page="capture"] .buffer { margin-top: var(--sp-5); cursor: pointer; }
+[data-shard-page="capture"] .buffer { margin-top: var(--sp-5); cursor: ew-resize; drag: drag; }
 [data-shard-page="capture"] .buffer__track { position: relative; height: 64dp; border-width: 1px; border-color: var(--stroke); border-radius: var(--r-md); background-color: var(--bg-1); overflow: hidden; }
 [data-shard-page="capture"] .buffer:focus-visible .buffer__track { border-color: var(--focus); }
 [data-shard-page="capture"] .buffer__filled { position: absolute; top: 0; right: 0; height: 64dp; background-color: var(--bg-3); }
 [data-shard-page="capture"] .buffer__clip { position: absolute; top: 0; right: 0; height: 64dp; background-color: var(--accent-soft); border-left: 2dp var(--accent-2); }
+/* What there is to take hold of; the whole bar can be dragged. */
+[data-shard-page="capture"] .buffer__grip { position: absolute; left: -4dp; top: 21dp; width: 6dp; height: 20dp; border-radius: 3dp; background-color: var(--accent-2); }
 [data-shard-page="capture"] .buffer__label { position: absolute; top: 10dp; padding-left: 12dp; text-align: left; width: 180dp; }
 [data-shard-page="capture"] .buffer__name { font-size: var(--fs-13); font-weight: 500; }
 [data-shard-page="capture"] .buffer__size { font-size: var(--fs-12); line-height: 18dp; color: var(--fg-2); }
@@ -25,7 +27,7 @@
 [data-shard-page="capture"] .buffer__tick { position: absolute; bottom: 0; width: 1px; height: 8dp; background-color: var(--stroke-3); }
 [data-shard-page="capture"] .buffer__loss { position: absolute; bottom: 0; min-width: 3dp; height: 6dp; background-color: var(--warn); }
 [data-shard-page="capture"] .buffer__idle { position: absolute; left: 0; top: 0; width: 100%; line-height: 62dp; text-align: center; color: var(--fg-3); font-size: var(--fs-13); }
-[data-shard-page="capture"] .buffer--empty { cursor: arrow; }
+[data-shard-page="capture"] .buffer--empty { cursor: arrow; drag: none; }
 [data-shard-page="capture"] .buffer--empty .buffer__tick { display: none; }
 [data-shard-page="capture"] .buffer__axis { position: relative; height: 18dp; margin-top: 6dp; font-size: var(--fs-12); line-height: 18dp; color: var(--fg-3); }
 [data-shard-page="capture"] .buffer__axis span { position: absolute; top: 0; width: 80dp; margin-left: -40dp; text-align: center; white-space: nowrap; }

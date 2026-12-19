@@ -192,6 +192,7 @@ void SettingsPage::bindValues(Rml::DataModelConstructor& data)
 
   // Audio
   data.Bind("sources", &sources_);
+  data.BindFunc("sources_full", [this](Variant& out) { out = sources_.size() >= policy::kMaxAudioSources; });
   bindSetting(data, "clip_sound", [](const Settings& s) { return s.app.clipSound; }, [](Settings& s, const Variant& v) { s.app.clipSound = v.Get<bool>(); });
   data.BindFunc("sound_path", [this](Variant& out) { out = draft().app.clipSoundPath; });
   data.BindFunc("sound_name", [this](Variant& out) {

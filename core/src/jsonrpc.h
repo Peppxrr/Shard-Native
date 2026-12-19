@@ -43,7 +43,7 @@ private:
   nlohmann::json methodClipSave(const nlohmann::json& params);
 
   // Restart ring (and recording) after encoder/video setting changes.
-  void restartCaptureOutputs();
+  bool restartCaptureOutputs(); // false: the running recording did not end
   // Restart everything when the video output resolution/fps changed.
   void restartVideoPipeline();
   // A recording runs, or one was interrupted and should go on.
