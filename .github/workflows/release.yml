@@ -39,7 +39,8 @@ jobs:
     with:
       package: true
       # The first release is for Windows only. For Linux as well: true here, and
-      # --linux built/linux/release for "assemble" below.
+      # in "assemble" below a download of linux into built/linux and
+      # --linux built/linux/release.
       linux: false
 
   assemble:
@@ -53,7 +54,9 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          path: built
+          # Without a name the folder depends on how many systems were built.
+          name: windows
+          path: built/windows
       - name: One checked folder with every release file
         run: |
           python3 -I scripts/release.py assemble --out release --from built/windows/release | tee files.txt

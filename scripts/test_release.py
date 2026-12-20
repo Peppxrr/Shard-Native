@@ -119,6 +119,15 @@ class ReleaseTest(unittest.TestCase):
                       self.fill("linux", self.platform("linux")))
         return out
 
+    def test_downloads_are_named(self):
+        # Without a name, download-artifact makes a folder for each build only
+        # when there are several, so the next step looks in the wrong place.
+        for workflow in (tool.ROOT / ".github/workflows").glob("*.yml"):
+            steps = workflow.read_text(encoding="utf-8").split("\n      - ")
+            for step in steps:
+                if "actions/download-artifact@" in step:
+                    self.assertRegex(step, r"\n {10}name: \S", workflow.name)
+
     def test_preflight(self):
         self.github.add("v0.2.0", {})
         tool.preflight(self.github, TAG, VERSION)
