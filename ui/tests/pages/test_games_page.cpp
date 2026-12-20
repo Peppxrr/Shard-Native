@@ -69,6 +69,21 @@ std::vector<std::string> ignored(Runtime& ui)
 }
 
 std::string value(Runtime& ui, const std::string& selector) { return uitest::attribute(ui, selector, "value"); }
+// The row of a game may have belonged to another one before, and its buttons
+// have to say whose they are now.
+void checkTooltips(Runtime& ui)
+{
+  size_t own = 0;
+  for (const std::string& name : names(ui)) {
+    Rml::Element* edit = row(ui, name)->QuerySelector("[data-action=\"edit\"]");
+    if (!edit || !edit->IsVisible(true))
+      continue;
+    ++own;
+    CHECK_EQ(edit->GetAttribute<Rml::String>("title", ""), "Edit " + name);
+  }
+  CHECK(own > 0);
+}
+
 bool dialogOpen(Runtime& ui) { return uitest::count(ui, ".modal") == 1; }
 void pick(Runtime& ui, const std::string& exe)
 {
@@ -133,6 +148,7 @@ void testList()
   CHECK_EQ(cell(ui, "Hollow Meridian", ".games__status"), std::string("Running"));
   CHECK_EQ(cell(ui, "Koi", ".games__status"), std::string("Not running"));
   CHECK_EQ(cell(ui, "Koi", ".games-cell--origin"), std::string("Epic Games"));
+  checkTooltips(ui);
   CHECK(row(ui, "Hollow Meridian")->GetAttribute<Rml::String>("data-running", "") == "true");
   CHECK(shown(ui, "[data-shard-slot=\"games-status\"]").find("Hollow Meridian") != std::string::npos);
   CHECK_EQ(uitest::attribute(ui, "#games", "data-options"), std::string("beside"));
@@ -149,6 +165,7 @@ void testList()
   click(ui, "#filter");
   CHECK(choose(ui, "Added by you"));
   CHECK(names(ui) == std::vector<std::string>{"Pixel Golf 2"});
+  checkTooltips(ui);
   click(ui, "#filter");
   CHECK(choose(ui, "All games"));
 

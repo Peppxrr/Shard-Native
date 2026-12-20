@@ -58,15 +58,24 @@ done | sort -u | grep -viE '^(api-ms-win-crt-.*|kernel32|user32|gdi32|advapi32|s
 cp "ffmpeg-$ver/COPYING.GPLv2" "$name/LICENSE"
 # Licence files of the libraries linked into the DLLs, as their packages
 # install them, for the app's third-party notices.
-packages=(x264 x265 dav1d svt-av1 libvpl ffnvcodec-headers amf-headers zlib gcc-libs libwinpthread crt)
+packages=(x264 x265 dav1d svt-av1 libvpl ffnvcodec-headers amf-headers zlib libgcc libstdc++ libwinpthread crt)
 for package in "${packages[@]}"; do
-  pacman -Ql "mingw-w64-ucrt-x86_64-$package" 2>/dev/null | awk '$2 ~ /\/share\/licenses\/.+[^\/]$/ {print $2}' |
+  pacman -Ql "mingw-w64-ucrt-x86_64-$package" | awk '$2 ~ /\/share\/licenses\/.+[^\/]$/ {print $2}' |
     while read -r file; do
       mkdir -p "$name/licenses/$package"
       cp "$file" "$name/licenses/$package/"
     done
 done
-for package in x264 x265 dav1d svt-av1 libvpl zlib; do
+# The packages of x264 and x265 have no licence file. Their headers begin with
+# the copyright and the licence, whose text comes with FFmpeg.
+for package in x264 x265; do
+  mkdir -p "$name/licenses/$package"
+  sed '/\*\//q' "$MINGW_PREFIX/include/$package.h" > "$name/licenses/$package/NOTICE"
+  grep -q 'either version 2 of the License, or' "$name/licenses/$package/NOTICE" ||
+    { echo "$package.h does not name the GNU GPL v2 or later as its licence" >&2; exit 1; }
+  cp "ffmpeg-$ver/COPYING.GPLv2" "$name/licenses/$package/COPYING"
+done
+for package in x264 x265 dav1d svt-av1 libvpl zlib libgcc libstdc++; do
   [[ -d "$name/licenses/$package" ]] || { echo "no licence files found for $package" >&2; exit 1; }
 done
 {

@@ -9,6 +9,7 @@
 .library-tools .library-game { flex: 0 1 168dp; min-width: 96dp; }
 .library-game div { display: none; } /* around the options */
 .library-tools .library-sort { flex: 0 0 auto; width: 136dp; min-width: 0; }
+.library-sort[data-placeholder] .shard-select__value { color: var(--fg); } /* an order of the list that the menu does not have */
 shard-bar[data-rows="2"] .library-tools shard-search, shard-bar[data-rows="3"] .library-tools shard-search { max-width: none; }
 .library-view .segment { width: 32dp; padding: 5dp 0; line-height: 16dp; text-align: center; }
 .library-view .segment shard-icon { width: 16dp; height: 16dp; }
@@ -93,9 +94,9 @@ body[data-height="short"] .library-clips shard-grid { padding-bottom: var(--sp-3
 .library-column shard-icon { width: 14dp; height: 14dp; visibility: hidden; }
 .library-column:hover { color: var(--fg-2); }
 .library-column:focus-visible { box-shadow: var(--focus) 0 0 0 2dp inset; }
-.library-column[data-sorted="true"], .library-column[data-sorted="reverse"] { color: var(--fg); }
-.library-column[data-sorted="true"] shard-icon { visibility: visible; }
-.library-column[data-sorted="reverse"] shard-icon { visibility: visible; transform: rotate(180deg); }
+.library-column[data-sorted="ascending"], .library-column[data-sorted="descending"] { color: var(--fg); }
+.library-column[data-sorted="descending"] shard-icon { visibility: visible; }
+.library-column[data-sorted="ascending"] shard-icon { visibility: visible; transform: rotate(180deg); }
 .library-column--name { flex: 1 1 0; min-width: 0; padding-left: 92dp; }
 .library .clip__cell--type { flex: 0 0 auto; width: 92dp; }
 .library .clip__cell--game { flex: 0 0 auto; width: 208dp; margin-right: 12dp; }

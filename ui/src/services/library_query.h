@@ -18,6 +18,7 @@ struct ClipQuery {
   std::string game; // "" = all games
   std::string search;
   ClipSort sort = ClipSort::Newest;
+  bool reversed = false; // the other way round, for longest, largest and game
 
   bool filtered() const;
 };

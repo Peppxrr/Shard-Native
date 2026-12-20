@@ -5,6 +5,7 @@
 #include "page_test.h"
 
 #include "services/text.h"
+#include "shard/policy/replay_policy.h"
 #include "widgets/control.h"
 #include "widgets/dom.h"
 
@@ -359,6 +360,21 @@ void testAudio(Runtime& ui)
   ui.step(0.1);
   CHECK_EQ(saved().audioSources.size(), count);
   CHECK_EQ(saved().audioSources[0].kind, std::string("input"));
+  // No more than there are tracks.
+  CHECK(!uitest::find(ui, "#add-source")->HasAttribute("disabled"));
+  for (size_t i = count; i < static_cast<size_t>(policy::kMaxAudioSources); ++i) {
+    click(ui, "#add-source");
+    ui.step(0.1);
+    CHECK(press(ui, "App audio"));
+    ui.step(0.05);
+  }
+  CHECK(uitest::find(ui, "#add-source")->HasAttribute("disabled"));
+  for (size_t i = policy::kMaxAudioSources; i-- > count;) {
+    click(ui, row(i) + "[data-field=\"more\"]");
+    CHECK(press(ui, "Remove"));
+    ui.step(0.05);
+  }
+  CHECK(!uitest::find(ui, "#add-source")->HasAttribute("disabled") && !dirty(ui));
   CHECK(saved().audioSources[2].window.value_or("").starts_with("::discord"));
 
   // A click into the field lists the running programs, typing searches them.

@@ -218,7 +218,7 @@
             <div class="card" data-shard-component="card" data-span="2" data-keywords="recording desktop speakers microphone application device volume gain boost isolate separate track voicemeeter app">
               <div class="card__head" data-shard-slot="card-header">
                 <h2 class="card__title">Recorded sources</h2>
-                <button variant="default" id="add-source" class="btn--small" icon="plus">Add source</button>
+                <button variant="default" id="add-source" class="btn--small" icon="plus" data-attrif-disabled="sources_full">Add source</button>
               </div>
               <div id="sources" class="card__body" data-shard-slot="card-body">
                 <div data-shard-slot="audio-source-list" data-if="sources.size &gt; 0">
@@ -237,7 +237,7 @@
                   </div></div>
                 </div>
                 <div class="row" data-if="sources.size == 0"><div class="row__text"><div class="row__label">Default desktop audio</div><p>Everything you hear is recorded. Add sources to choose what is recorded instead.</p></div></div>
-                <div class="row row--note" data-if="sources.size &gt; 0"><p>Each source gets its own track. With every source turned off, clips have no sound. Turning a source on or off applies at once.</p></div>
+                <div class="row row--note" data-if="sources.size &gt; 0"><p>Each source gets its own track, up to ten. With every source turned off, clips have no sound. Turning a source on or off applies at once.</p></div>
               </div>
             </div>
             <div class="card" data-shard-component="card" data-keywords="clip saved sound notification cue">

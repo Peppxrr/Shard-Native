@@ -68,6 +68,17 @@ void testButtons(Runtime& ui)
   CHECK(find(ui, "button[variant=icon]")->IsClassSet("icon-btn"));
   // Icon buttons are named by their tooltip.
   CHECK_EQ(attribute(ui, "#more", "title"), "More");
+  // Also after the button was given to another item of a list. A title of its
+  // own stays.
+  Rml::Element* more = find(ui, "#more");
+  more->SetAttribute("aria-label", "Edit another game");
+  ui.step(0.02);
+  CHECK_EQ(attribute(ui, "#more", "title"), "Edit another game");
+  more->SetAttribute("title", "Own title");
+  more->SetAttribute("aria-label", "More");
+  ui.step(0.02);
+  CHECK_EQ(attribute(ui, "#more", "title"), "Own title");
+  more->SetAttribute("title", "More");
 
   // A loading button keeps its width and takes no clicks.
   Rml::Element* load = find(ui, "#load");
@@ -173,6 +184,38 @@ void testSelect(Runtime& ui)
   ui.step(0.02);
   CHECK_EQ(count(ui, ".overlays .menu"), 0);
   CHECK_EQ(attribute(ui, "#select", "value"), "large");
+
+  // Many options scroll instead of filling the window. The chosen one and the
+  // one the keyboard is at are in view.
+  Rml::Element* select = find(ui, "#select");
+  std::vector<Rml::Element*> added;
+  for (int i = 0; i < 40; ++i) {
+    Rml::Element* option = dom::add(select, "option");
+    option->SetAttribute("value", "game-" + std::to_string(i));
+    dom::setText(option, "Game " + std::to_string(i));
+    added.push_back(option);
+  }
+  setValue(select, "game-30");
+  ui.step(0.02);
+  click(ui, "#select");
+  ui.step(0.02);
+  const auto inView = [&](const std::string& row) {
+    const dom::Rect menu = dom::rectOf(find(ui, ".overlays .menu")), item = dom::rectOf(find(ui, row));
+    return item.y >= menu.y && item.bottom() <= menu.bottom();
+  };
+  const float height = dom::rectOf(find(ui, ".overlays .menu")).height / ui.scale();
+  CHECK(height > 300 && height <= 340);
+  CHECK_EQ(text(ui, ".menu__item[aria-selected=\"true\"] .menu__label"), "Game 30");
+  CHECK(inView(".menu__item[aria-selected=\"true\"]"));
+  key(ui, In::KI_END);
+  ui.step(0.02);
+  CHECK_EQ(text(ui, ".menu__item[data-active] .menu__label"), "Game 39");
+  CHECK(inView(".menu__item[data-active]"));
+  key(ui, In::KI_ESCAPE);
+  for (Rml::Element* option : added)
+    select->RemoveChild(option);
+  setValue(select, "large");
+  ui.step(0.02);
 }
 
 void testFields(Runtime& ui)

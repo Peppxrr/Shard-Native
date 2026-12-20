@@ -3,6 +3,7 @@
 #include <RmlUi/Core/ComputedValues.h>
 
 #include <algorithm>
+#include <utility>
 
 namespace shard::ui {
 
@@ -221,10 +222,12 @@ bool Overlays::place(Layer& layer)
     return true; // measure again first
   const Rml::Vector2f size = panel->GetBox().GetSize(Rml::BoxArea::Border);
   // The height it would like, even while it scrolls.
-  const float height = size.y + std::max(0.f, panel->GetScrollHeight() - panel->GetClientHeight());
+  const float wanted = size.y + std::max(0.f, panel->GetScrollHeight() - panel->GetClientHeight());
+  const float limit = options.maxHeight > 0 ? options.maxHeight * dp : wanted;
+  const float height = std::min(wanted, limit);
   const Placed placed = ui::place(anchor, size.x, height, static_cast<float>(window.x), static_cast<float>(window.y), options.side, options.align,
                                   options.point ? 0 : options.gap * dp, kMargin * dp);
-  changed = dom::setPixels(panel, Rml::PropertyId::MaxHeight, placed.maxHeight) || changed;
+  changed = dom::setPixels(panel, Rml::PropertyId::MaxHeight, options.maxHeight > 0 ? std::min(limit, placed.maxHeight) : placed.maxHeight) || changed;
   changed = dom::setPixels(panel, Rml::PropertyId::Left, placed.x) || changed;
   changed = dom::setPixels(panel, Rml::PropertyId::Top, placed.y) || changed;
   return changed;
@@ -243,13 +246,16 @@ bool Overlays::layout()
       changed = true;
       continue;
     }
-    if (!layer.dialog)
-      changed = place(layer) || changed;
+    const bool moved = !layer.dialog && place(layer);
+    changed = moved || changed;
     if (layer.fresh) {
       layer.fresh = false;
       layer.panel->RemoveProperty(Rml::PropertyId::Visibility);
       if (layer.view)
         focusFirst(layer);
+      changed = true;
+    } else if (layer.placed && !moved) {
+      std::exchange(layer.placed, nullptr)();
       changed = true;
     }
   }

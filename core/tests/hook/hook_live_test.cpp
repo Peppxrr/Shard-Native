@@ -300,8 +300,14 @@ void runLifecycle(Capture& capture, Fixture& first, const Options& options, HAND
     CHECK(capture.tick()); // no interruption
 
   std::printf("retry restarts the hook in place\n");
-  source.retry();
-  CHECK(capture.waitForNothing(2000));
+  {
+    // The gap can be shorter than the time between two looks. Then the picture
+    // comes from a new surface. Holding the old one keeps its address in use.
+    const ComPtr<ID3D11ShaderResourceView> before(static_cast<ID3D11ShaderResourceView*>(capture.frame().texture.handle));
+    source.retry();
+    CHECK(capture.waitFor(
+        [&] { return capture.tick() ? capture.frame().texture.handle != before.Get() : !source.size().valid(); }, 2000));
+  }
   CHECK(capture.waitForPattern(500, 300, 2));
   CHECK_EQ(source.helperLaunches(), 1u);
 

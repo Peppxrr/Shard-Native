@@ -11,6 +11,9 @@
 
 #include "widgets/control.h"
 
+#include <optional>
+#include <string>
+
 namespace shard::ui {
 
 class ButtonElement final : public BoxElement {
@@ -24,6 +27,7 @@ protected:
 private:
   bool stale_ = true;
   std::string look_; // the classes this element added
+  std::optional<std::string> copiedTitle_; // the title, while it comes from aria-label
 };
 
 } // namespace shard::ui

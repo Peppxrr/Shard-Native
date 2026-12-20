@@ -81,7 +81,7 @@ std::vector<const AudioProcess*> uncoveredOwners(const AudioProcessForest& fores
 
 uint32_t audioMixersForRow(size_t configuredIndex)
 {
-  const size_t track = std::min<size_t>(configuredIndex + 1, 5);
+  const size_t track = std::min(configuredIndex + 1, kMaxAudioRows);
   return (1u << 0) | (1u << static_cast<unsigned>(track));
 }
 
@@ -97,7 +97,7 @@ std::vector<std::string> audioTrackTitles(const std::vector<AudioSourceConfig>& 
     name.erase(std::find_if(name.rbegin(), name.rend(), notSpace).base(), name.end());
     if (name.empty())
       name = source.kind == "input" ? "Microphone" : source.kind == "output" ? "System audio" : "Application audio";
-    const size_t track = std::min<size_t>(row + 1, 5);
+    const size_t track = std::min(row + 1, kMaxAudioRows);
     if (track < titles.size())
       titles[track] += " + " + name;
     else

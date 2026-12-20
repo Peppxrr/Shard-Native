@@ -190,8 +190,8 @@ A file named `layout.rml` in a theme's folder arranges the parts of the window. 
 | `navigation` | The buttons of the four pages | `.nav` | Required |
 | `content` | The page | `[data-shard-slot="content"]` | Required |
 | `window-controls` | Minimize, maximize and close, at the top right above everything else | `.window-controls` | Required |
-| `brand` | Icon, name and the button that folds the sidebar | `.brand` | Can be left out |
-| `statusbar` | Current game, Save clip, Record and storage | `[data-shard-slot="statusbar"]` | Can be left out |
+| `brand` | Icon and name | `.brand` | Can be left out |
+| `statusbar` | Current game, Save clip, Record, storage and the button that folds the sidebar | `[data-shard-slot="statusbar"]` | Can be left out |
 
 In small windows the parts switch to the form they have in a narrow sidebar: `#app[data-sidebar="rail"]` instead of `"full"`.
 

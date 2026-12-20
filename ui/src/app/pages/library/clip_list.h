@@ -12,10 +12,16 @@
 
 namespace shard::ui::app {
 
-// The orders of the library. Those of services::ClipSort, and by name.
-enum class ClipOrder { Newest, Oldest, Longest, Largest, Favorites, Game, Name };
+// The orders of the library. The first seven are in the menu; the others are
+// reached by a click on a column of the list, which keeps the menu short.
+enum class ClipOrder { Newest, Oldest, Longest, Largest, Favorites, Game, Name, Shortest, Smallest, GameReversed, NameReversed, Type, TypeReversed };
 const char* orderId(ClipOrder order); // as it is remembered and in the menu
 ClipOrder orderFromId(const std::string& id);
+// What the closed menu shows for an order it does not have. Empty for the others.
+const char* orderLabel(ClipOrder order);
+// After a click on "name", "type", "game", "date", "length" or "size": the
+// order people expect of that column first, then the other way round.
+ClipOrder orderOfColumn(const std::string& column, ClipOrder current);
 inline bool byDate(ClipOrder order) { return order == ClipOrder::Newest || order == ClipOrder::Oldest; }
 
 // Whether a file still has the name Shard or Medal gave it: "clip-20261217-...",

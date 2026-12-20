@@ -7,6 +7,9 @@ namespace shard::ui {
 
 namespace {
 
+// Ten rows of a select and half of the next, which shows that there are more.
+constexpr float kSelectHeight = 340;
+
 struct Menu {
   std::vector<MenuItem> items;
   std::vector<Rml::Element*> rows; // same order; separators included
@@ -134,6 +137,8 @@ LayerId openMenu(MenuOptions options, std::vector<MenuItem> items)
   popover.matchWidth = options.matchWidth;
   popover.component = options.component;
   popover.classes = "menu";
+  if (select)
+    popover.maxHeight = kSelectHeight;
   popover.closed = std::move(options.closed);
   const LayerId id = overlays.openPopover(std::move(popover), nullptr);
   if (!id)
@@ -172,11 +177,10 @@ LayerId openMenu(MenuOptions options, std::vector<MenuItem> items)
     menu->step(0, 1, false);
   if (menu->active >= 0) {
     dom::flag(menu->rows[static_cast<size_t>(menu->active)], "data-active", true);
-    // Its position is known after the first layout.
-    runtime::post([row = ElementRef(menu->rows[static_cast<size_t>(menu->active)])] {
+    layer.placed = [row = ElementRef(menu->rows[static_cast<size_t>(menu->active)])] {
       if (row)
         row->ScrollIntoView(Rml::ScrollAlignment::Nearest);
-    });
+    };
   }
 
   menu->listeners->add(layer.panel, "mousemove", [menu = menu.get()](Rml::Event& event) {

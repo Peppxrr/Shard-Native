@@ -76,11 +76,11 @@ Grids of clips pick `columns = max(1, round(width / ideal))` with `ideal` 250 up
 └────────────┴──────────────────────────────────────────────┘
 ```
 
-- **Sidebar** 224dp, `--bg-1`, 1px right border. Below 1080dp window width, or when the user collapses it, it becomes a 56dp rail with icons and tooltips. The choice is remembered; a window too narrow always shows the rail.
+- **Sidebar** 224dp, `--bg-1`, 1px right border. Below 1080dp window width, or when the user collapses it, it becomes a 56dp rail with icons and tooltips. The choice is remembered; a window too narrow always shows the rail. The button for it is the last thing at the foot in both forms. It does not stand with the pages, where it gets clicked instead of *Capture*.
 - **Sidebar footer** has the theme hooks of a status bar (`statusbar`, `status-game-icon`, `status-tools`, `console-launcher`):
   - update notice, only when there is one
   - what is captured: artwork, name, "4m 12s ready to save" (or "Nothing to capture", "Core not running" with *Restart*)
-  - **Save last 1m** split button (menu: 30 seconds, 1, 2, 5 minutes) and the record button; while recording the latter shows the elapsed time on red
+  - **Save 1m** split button (the tooltip says "Save last 1m") (menu: 30 seconds, 1, 2, 5 minutes) and the record button, which is a red stop button while recording. The elapsed time then stands in the line above ("Recording 12:34"), so neither button changes its width and every clip length fits
   - export progress with cancel while an export runs
   - storage used of the limit with a meter; click opens Settings › Storage
   - The capture block is hidden on the Capture page, which shows the same controls larger.
@@ -94,15 +94,15 @@ Grids of clips pick `columns = max(1, round(width / ideal))` with `ideal` 250 up
 Top to bottom, full width:
 
 1. **Session**: 48dp artwork, name, one line "Game capture, 2560 × 1440 at 60 fps" with the dropped-frame hint after it when there is one; right: clip length segmented (30s 1m 2m 5m), **Save clip**, *Record*. While saving the button shows a spinner and stays the same width. While recording the button reads *Stop 12:41* with the elapsed time and a red stop icon, so the time sits where the eye already is.
-2. **Buffer timeline**, 64dp: the whole configured replay length from left ("10m ago") to right ("Now"). Filled part is what is buffered. The part the next clip takes is tinted, starts with a 2px accent edge and says "Last 2m" and the estimated size. Dropped-frame spans are amber ticks at the bottom edge with a tooltip giving cause and count. Clicking or dragging on it picks the clip length (any value, snapping to the four presets); arrow keys do the same. Axis labels below, thinned out when they would touch. If nothing is captured it stays in place, empty, with "Starts when a game or display is captured".
+2. **Buffer timeline**, 64dp: the whole configured replay length from left ("10m ago") to right ("Now"). Filled part is what is buffered. The part the next clip takes is tinted, starts with a 2px accent edge that has a small handle, and says "Last 2m" and the estimated size. Dropped-frame spans are amber ticks at the bottom edge with a tooltip giving cause and count. Clicking or dragging on it picks the clip length (any value, snapping to the four presets); arrow keys do the same. Axis labels below, thinned out when they would touch. If nothing is captured it stays in place, empty, with "Starts when a game or display is captured".
 3. **Notices**: capture method, administrator game, core errors. One row each, icon, sentence, action, and dismiss where it makes sense.
 4. **Recent clips**: as many rows as fit the window height, at least two. *Open library* on the right. No empty frame around it; with no clips a single sentence naming the shortcut that saves one.
 5. **Shortcuts, Video, Storage**: three lists of label and value. From `wide` a 300dp column on the right; `medium` a row of three under the clips; `narrow` stacked. Each heading links to its Settings section.
 
 ## Library
 
-- Tabs: All, Clips, Recordings, Edits, Favorites, with counts. Tools: search, game filter, sort (newest, oldest, largest, longest, name), grid/list switch.
-- Virtualised grid grouped by day ("Today", "Yesterday", "Monday", "3 December"), sticky day headings, also a list view with sortable columns. Grouping is off when the sort is not by date.
+- Tabs: All, Clips, Recordings, Edits, Favorites, with counts. Tools: search, game filter, sort (newest, oldest, longest, largest, favorites, game, name), grid/list switch. A dropdown shows ten rows and scrolls beyond that, so a filter by game stays usable with a hundred of them.
+- Virtualised grid grouped by day ("Today", "Yesterday", "Monday", "3 December"), sticky day headings, also a list view where every column sorts and a second click turns the order round. Orders that only exist there (shortest, smallest, Z to A, by type) are named in the closed sort menu, but are not entries of it. Grouping is off when the sort is not by date.
 - Card: thumbnail, title, then game (or size when the title is the game) and time. Hover and focus: play on the thumbnail, favourite, more menu. Hovering previews the clip. Double-click or Enter opens it, Space plays, Del asks, F2 or a double-click on the name renames it where it stands, Ctrl+A and Shift/Ctrl-click select. With several selected, the tools row turns into a selection bar (count, favourite, move to trash, clear).
 - **Viewer** is a docked pane, not a dialog: 34% of the page (420–900dp, draggable), video on top edge to edge, transport, title, actions (**Edit**, *Copy file*, *Show in folder*, *Rename*, delete), facts. Selecting another clip swaps it. Below 1120dp of page width it replaces the grid, with *Back to library*. "Expand" gives it the full page; fullscreen works from any state. It carries `data-shard-component="modal" data-shard-modal="clip-viewer"` and all `viewer-*` hooks so themes still match.
 - Deleting asks inline in the card or the pane, renaming happens in the name itself. Neither opens a dialog. Clip drag-out gives other programs the file.

@@ -8,7 +8,9 @@
 # refused, and stages and checks the package. Tests that need a GPU, a desktop
 # or SHARD_SCENARIOS=1 report themselves as skipped without it.
 #
-# Full logs go to ignored tmp/verify/<run>/; summary.json records results.
+# Full logs go to ignored tmp/verify/<run>/; summary.json records results. On a
+# build machine (CI is set) the output is shown as it comes, because the logs
+# are lost when a run is stopped there.
 param(
   [string[]]$Scope = @(),
   [switch]$Plan,
@@ -94,10 +96,14 @@ foreach ($step in $steps) {
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
   $proc = [System.Diagnostics.Process]::Start($psi)
-  $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
   $stderrTask = $proc.StandardError.ReadToEndAsync()
+  $text = [System.Text.StringBuilder]::new()
+  while ($null -ne ($line = $proc.StandardOutput.ReadLine())) {
+    [void]$text.AppendLine($line)
+    if ($env:CI) { Write-Host $line }
+  }
   $proc.WaitForExit()
-  $output = $stdoutTask.Result + $stderrTask.Result
+  $output = $text.ToString() + $stderrTask.Result
   Set-Content -LiteralPath $log -Value $output -Encoding utf8
   $sw.Stop()
   $seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)

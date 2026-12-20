@@ -45,8 +45,12 @@ void ButtonElement::OnUpdate()
       SetAttribute("data-shard-component", icon ? "icon-button" : "button");
     if (!icon)
       dom::attribute(this, "data-variant", variant);
-    if (icon && !HasAttribute("title"))
-      dom::attribute(this, "title", GetAttribute<Rml::String>("aria-label", ""));
+    // The label is the tooltip too, unless the page gives another one. Lists use
+    // their rows again for other items, so the copy has to follow the label.
+    if (icon && (!HasAttribute("title") || (copiedTitle_ && GetAttribute<Rml::String>("title", "") == *copiedTitle_))) {
+      copiedTitle_ = GetAttribute<Rml::String>("aria-label", "");
+      dom::attribute(this, "title", *copiedTitle_);
+    }
   }
 
   const std::string icon = GetAttribute<Rml::String>("icon", "");

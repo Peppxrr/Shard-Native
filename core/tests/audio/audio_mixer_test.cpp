@@ -482,8 +482,10 @@ void testGainAndRouting()
 {
   Simulation sim;
   std::vector<MixInput> inputs;
-  // Seven rows as powers of two, routed like the engine does it.
-  for (int row = 0; row < 7; row++) {
+  // Rows as powers of two, routed like the engine does it. The last two share
+  // a mix, because there is one more than there are tracks.
+  constexpr int kRows = static_cast<int>(shard::kMaxAudioRows) + 1;
+  for (int row = 0; row < kRows; row++) {
     Device device;
     device.signal = constant(std::ldexp(1.0f, -row - 2));
     inputs.push_back({sim.add(device), shard::audioMixersForRow(static_cast<size_t>(row)), 1});
@@ -494,7 +496,11 @@ void testGainAndRouting()
   {
     const MixBlock& out = sim.step();
     CHECK(out.mixCount == kMaxMixes);
-    const float expected[] = {127.0f / 256, 1.0f / 4, 1.0f / 8, 1.0f / 16, 1.0f / 32, 7.0f / 256};
+    float expected[kMaxMixes] = {};
+    for (int row = 0; row < kRows; row++) {
+      expected[0] += std::ldexp(1.0f, -row - 2);
+      expected[std::min(row + 1, kMaxMixes - 1)] += std::ldexp(1.0f, -row - 2);
+    }
     for (int mix = 0; mix < kMaxMixes; mix++)
       CHECK_VALUE(out.mixes[mix][500], out.mixes[mix][500] == expected[mix] && out.mixes[mix][501] == expected[mix]);
   }

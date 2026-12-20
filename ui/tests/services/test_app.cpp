@@ -117,7 +117,8 @@ struct Application {
   {
     return std::find(texts.begin(), texts.end(), text) != texts.end();
   }
-  bool until(const std::function<bool()>& done, std::chrono::milliseconds timeout = 20s) { return loop.until(done, timeout); }
+  // Longer than the core waits for an encoder that is behind (30 s).
+  bool until(const std::function<bool()>& done, std::chrono::milliseconds timeout = 45s) { return loop.until(done, timeout); }
   // Asks and waits for the answer.
   template <class T, class Call> T ask(Call call)
   {
@@ -178,11 +179,23 @@ void testWithRealCore(const std::string& core)
   CHECK(app.until([&] { return status.session.has_value() && !services.diagnostics().perfTimeline().empty(); }));
   CHECK(!services.core().status().version.empty() && services.core().status().launchMode == "normal");
 
+  // An elevated core, as on GitHub's machines, listens to the keys by itself.
+  // The app then has to leave them alone, or one press would save twice. What
+  // the key does comes from the page here.
+  const bool coreListens = status.session && status.session->elevated;
+
   // Hotkey -> clip -> library, popup.
   CHECK(services.hotkeys().status().size() == 2 && services.hotkeys().status()[0].ok);
   CHECK(!app.keyboard->watched.empty());
   app.press(0x77);
+  if (coreListens) {
+    CHECK(!app.until([&] { return !services.library().clips().empty(); }, 1500ms));
+    services.capture().saveClip(3);
+  }
   CHECK(app.until([&] { return services.library().clips().size() == 1; }));
+  if (services.library().clips().empty()) // what the core said about it
+    for (const auto& line : services.diagnostics().consoleHistory())
+      std::printf("  %s\n", line.text.c_str());
   CHECK(app.said(app.popups, "Saved last 3 seconds"));
   if (services.library().clips().empty())
     return;
@@ -208,6 +221,8 @@ void testWithRealCore(const std::string& core)
   app.until([] { return false; }, 1500ms);
   app.press(0x78); // without Ctrl: not the hotkey
   app.press(0x78, true);
+  if (coreListens)
+    services.capture().stopRecording();
   CHECK(app.until([&] { return !status.recording && services.library().clips().size() == 3; }));
   CHECK(app.said(app.popups, "Recording started") && app.said(app.popups, "Recording stopped"));
   CHECK(app.until([&] { return app.said(app.toasts, "Recording saved to library"); }));

@@ -91,6 +91,10 @@ void runThemeTests()
   CHECK_EQ(meta.author.value_or(""), std::string("Your name"));
   CHECK_EQ(meta.version.value_or(""), std::string("1.0.0"));
   CHECK_EQ(meta.description.value_or(""), std::string("A calm green workspace."));
+  const ThemeMeta odd = parseThemeMeta("/** @names Not this @NAME\tLoud * @author\n * @version   \n@version 2 */", "x");
+  CHECK_EQ(odd.name, "Loud");
+  CHECK(!odd.author);
+  CHECK_EQ(odd.version.value_or(""), "2");
   const ThemeMeta plain = parseThemeMeta(":root {}", "Evening-Sky");
   CHECK_EQ(plain.id, std::string("evening-sky"));
   CHECK_EQ(plain.name, std::string("Evening-Sky"));

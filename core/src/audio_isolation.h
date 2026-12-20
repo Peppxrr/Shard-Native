@@ -28,12 +28,17 @@
 
 namespace shard {
 
-// Mix 0 is the master. Configured rows keep stable mixes 1..5 (rows past the
-// fifth share mix 5), matching the replay ring/recorder track allocation.
+// So many rows have a track of their own. Settings offers no more than that
+// (policy::kMaxAudioSources); rows beyond it, from a file edited by hand, share
+// the last track.
+constexpr size_t kMaxAudioRows = 10;
+
+// Mix 0 is the master. Configured row i has mix i + 1, matching the replay
+// ring/recorder track allocation.
 uint32_t audioMixersForRow(size_t configuredIndex);
 
 // Stream title of each replay/recording audio track, in track order: the
-// master mix, then one per configured row (rows sharing mix 5 are joined).
+// master mix, then one per configured row (names of rows that share are joined).
 // Clips carry these titles so the editor names tracks by what was recorded
 // rather than by the current row order. A changed list means the row-to-track
 // layout changed, which needs fresh outputs.

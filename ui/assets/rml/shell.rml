@@ -9,10 +9,8 @@
       <div class="brand" data-app-region="drag">
         <img src="../app-icons/icon-256.png"/>
         <span>Shard</span>
-        <button class="side-button" data-app-region="no-drag" title="Collapse sidebar" data-event-click="toggle_sidebar"><shard-icon name="sidebar"/></button>
       </div>
       <nav class="nav" data-shard-component="navigation">
-        <button class="nav__item rail-only" title="Expand sidebar" data-event-click="toggle_sidebar"><shard-icon name="sidebar"/></button>
         <button class="nav__item" data-shard-nav="capture" title="Capture" data-tooltip-side="right"><shard-icon name="video"/><span>Capture</span></button>
         <button class="nav__item" data-shard-nav="library" title="Library"><shard-icon name="library"/><span>Library</span></button>
         <button class="nav__item" data-shard-nav="games" title="Games"><shard-icon name="box"/><span>Games</span></button>
@@ -32,15 +30,15 @@
             </div>
             <div class="grow live__text">
               <div class="live__name ellipsis">{{name}}</div>
-              <div class="sidebar__text ellipsis">{{state}}</div>
+              <div class="sidebar__text live__state ellipsis">{{recording ? 'Recording ' + record_time : state}}</div>
             </div>
           </div>
           <div class="live__actions" data-if="failed">
             <button variant="primary" title="Restart capture" data-event-click="restart"><shard-icon name="refresh-cw"/><span class="live__label">Restart capture</span></button>
           </div>
           <div class="live__actions" data-if="!failed">
-            <div class="split"><button variant="primary" data-shard-component="capture-button" data-attr-data-shard-state="saving ? 'saving' : 'ready'" data-attrif-disabled="!can_save" data-attrif-loading="saving" data-attr-title="save_label" data-event-click="save"><shard-icon class="live__save-icon" name="save"/><span class="live__label">{{recording ? save_length : save_label}}</span></button><button id="save-length" class="live__label" variant="primary" icon="chevron-down" data-attrif-disabled="!can_save || saving" data-event-click="save_menu" title="Save another length" aria-label="Save another length"/></div>
-            <button variant="default" data-attr-icon="recording ? 'stop' : 'disc'" data-shard-component="record-button" data-class-btn--recording="recording" data-attr-data-shard-state="recording ? 'recording' : 'idle'" data-attrif-disabled="!can_record" data-attr-title="recording ? 'Stop recording' : 'Record'" data-event-click="record"><span class="live__label" data-if="recording">{{record_time}}</span></button>
+            <div class="split"><button variant="primary" data-shard-component="capture-button" data-attr-data-shard-state="saving ? 'saving' : 'ready'" data-attrif-disabled="!can_save" data-attrif-loading="saving" data-attr-title="save_title" data-event-click="save"><shard-icon class="live__save-icon" name="save"/><span class="live__label">{{save_label}}</span></button><button id="save-length" class="live__label" variant="primary" icon="chevron-down" data-attrif-disabled="!can_save || saving" data-event-click="save_menu" title="Save another length" aria-label="Save another length"/></div>
+            <button variant="default" data-attr-icon="recording ? 'stop' : 'disc'" data-shard-component="record-button" data-class-btn--recording="recording" data-attr-data-shard-state="recording ? 'recording' : 'idle'" data-attrif-disabled="!can_record" data-attr-title="recording ? 'Stop recording' : 'Record'" data-event-click="record"/>
           </div>
         </div>
         <div class="sidebar__part export-line" data-if="exporting" data-attr-title="export_title">
@@ -49,10 +47,13 @@
         </div>
         <div class="sidebar__part" data-shard-slot="status-tools">
           <button class="console-launcher" data-if="console" data-shard-nav="console" data-shard-slot="console-launcher" title="Developer console" data-tooltip-side="right"><shard-icon name="terminal"/><span>Developer console</span></button>
-          <button class="storage-line" data-attr-title="storage" data-event-click="open_storage">
-            <div class="sidebar__text ellipsis">{{storage}}</div>
-            <shard-meter data-if="storage_limited" data-attr-value="storage_percent"/>
-          </button>
+          <div class="sidebar__foot">
+            <button class="storage-line" data-attr-title="storage" data-event-click="open_storage">
+              <div class="sidebar__text ellipsis">{{storage}}</div>
+              <shard-meter data-if="storage_limited" data-attr-value="storage_percent"/>
+            </button>
+            <button id="toggle-sidebar" class="side-button" data-attr-title="sidebar_label" data-attr-aria-label="sidebar_label" data-tooltip-side="right" data-event-click="toggle_sidebar"><shard-icon name="sidebar"/></button>
+          </div>
         </div>
       </div>
     </aside>

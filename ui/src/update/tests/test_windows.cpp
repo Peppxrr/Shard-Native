@@ -443,6 +443,13 @@ void migrationSystem()
   CHECK(system->shortcuts() == std::vector<fs::path>{link});
   const auto before = system->shortcutTarget(link);
   CHECK(before && system->isInside(*before, old));
+  // The same folder under its short name, where the drive has those.
+  wchar_t shortName[MAX_PATH];
+  if (const DWORD length = GetShortPathNameW(old.c_str(), shortName, MAX_PATH); length > 0 && length < MAX_PATH) {
+    const fs::path other(shortName);
+    CHECK(system->isInside(*before, other) && system->isInside(other / "gone" / "Shard.exe", old));
+    CHECK(!system->isInside(old, other) && !system->isInside(fresh, other));
+  }
   fs::remove_all(old); // as after the uninstallation
   CHECK(system->retargetShortcut(link, fresh));
   const auto after = system->shortcutTarget(link);

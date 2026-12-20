@@ -18,7 +18,7 @@
             <option value="">All games</option>
             <div data-for="name : games"><option data-attr-value="name">{{name}}</option></div>
           </shard-select>
-          <shard-select id="sort" class="library-sort" data-attr-value="sort" data-event-change="set_sort(ev.value)" aria-label="Sort by">
+          <shard-select id="sort" class="library-sort" data-attr-value="sort" data-attr-placeholder="sort_label" data-event-change="set_sort(ev.value)" aria-label="Sort by">
             <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="longest">Longest</option><option value="largest">Largest</option>
             <option value="favorites">Favorites first</option><option value="game">Game</option><option value="name">Name</option>
           </shard-select>
@@ -46,12 +46,12 @@
   <div id="library-body" class="library-body">
     <div id="library-list" class="library-list" data-size-container data-shard-slot="library-results">
       <div class="library-columns" data-if="view == 'list' &amp;&amp; listed &gt; 0">
-        <button class="library-column library-column--name" data-event-click="sort_by('name')" data-attr-data-sorted="sort == 'name' ? 'true' : 'false'"><span>Name</span><shard-icon name="chevron-down"/></button>
-        <div class="library-column clip__cell--type"><span>Type</span></div>
-        <button class="library-column clip__cell--game" data-event-click="sort_by('game')" data-attr-data-sorted="sort == 'game' ? 'true' : 'false'"><span>Game</span><shard-icon name="chevron-down"/></button>
-        <button class="library-column clip__cell--date" data-event-click="sort_by('date')" data-attr-data-sorted="sort == 'newest' ? 'true' : sort == 'oldest' ? 'reverse' : 'false'"><span>Captured</span><shard-icon name="chevron-down"/></button>
-        <button class="library-column clip__cell--length" data-event-click="sort_by('longest')" data-attr-data-sorted="sort == 'longest' ? 'true' : 'false'"><span>Length</span><shard-icon name="chevron-down"/></button>
-        <button class="library-column clip__cell--size" data-event-click="sort_by('largest')" data-attr-data-sorted="sort == 'largest' ? 'true' : 'false'"><span>Size</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column library-column--name" data-event-click="sort_by('name')" data-attr-data-sorted="sort == 'name' ? 'ascending' : sort == 'name-reversed' ? 'descending' : 'false'"><span>Name</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--type" data-event-click="sort_by('type')" data-attr-data-sorted="sort == 'type' ? 'ascending' : sort == 'type-reversed' ? 'descending' : 'false'"><span>Type</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--game" data-event-click="sort_by('game')" data-attr-data-sorted="sort == 'game' ? 'ascending' : sort == 'game-reversed' ? 'descending' : 'false'"><span>Game</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--date" data-event-click="sort_by('date')" data-attr-data-sorted="sort == 'oldest' ? 'ascending' : sort == 'newest' ? 'descending' : 'false'"><span>Captured</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--length" data-event-click="sort_by('length')" data-attr-data-sorted="sort == 'shortest' ? 'ascending' : sort == 'longest' ? 'descending' : 'false'"><span>Length</span><shard-icon name="chevron-down"/></button>
+        <button class="library-column clip__cell--size" data-event-click="sort_by('size')" data-attr-data-sorted="sort == 'smallest' ? 'ascending' : sort == 'largest' ? 'descending' : 'false'"><span>Size</span><shard-icon name="chevron-down"/></button>
       </div>
       <div class="library-clips">
         <shard-grid id="clips" data-shard-slot="clip-grid" data-attr-mode="view" ratio="0.5625" caption="56" row="52" aria-label="Clips"/>

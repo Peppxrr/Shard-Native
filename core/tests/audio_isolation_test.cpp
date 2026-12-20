@@ -126,10 +126,15 @@ void testWindowDescriptor()
 
 void testRouting()
 {
-  // Mix 0 plus a stable per-row mix; rows past the fifth share mix 5.
+  // Mix 0 plus a stable per-row mix. Rows beyond the last one share it.
   CHECK(audioMixersForRow(0) == ((1u << 0) | (1u << 1)));
   CHECK(audioMixersForRow(4) == ((1u << 0) | (1u << 5)));
-  CHECK(audioMixersForRow(7) == ((1u << 0) | (1u << 5)));
+  CHECK(audioMixersForRow(5) == ((1u << 0) | (1u << 6)));
+  CHECK(audioMixersForRow(kMaxAudioRows - 1) == ((1u << 0) | (1u << kMaxAudioRows)));
+  CHECK(audioMixersForRow(kMaxAudioRows) == audioMixersForRow(kMaxAudioRows - 1));
+  for (size_t a = 0; a < kMaxAudioRows; a++)
+    for (size_t b = 0; b < a; b++)
+      CHECK((audioMixersForRow(a) & audioMixersForRow(b)) == 1u); // only the master has both
 
   // Existing config: nothing isolated, original OBS routes.
   auto plan = routeAudioSources({device("output", "vm"), device("input", "mic"), app("spotify.exe", false)}, true);
@@ -373,11 +378,15 @@ void testTrackTitles()
   auto mic = device("input", "mic", false);
   mic.name.clear();
   CHECK(audioTrackTitles({mic})[1] == "Microphone");
-  // Rows past the fifth share the last track.
+  // Every row has a track of its own, up to the last one.
   std::vector<AudioSourceConfig> rows;
-  for (const char* id : {"a", "b", "c", "d", "e", "f"})
+  for (const char* id : {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j"})
     rows.push_back(device("output", id));
-  CHECK(audioTrackTitles(rows) == std::vector<std::string>({"Playback Mix", "a", "b", "c", "d", "e + f"}));
+  CHECK(rows.size() == kMaxAudioRows);
+  CHECK(audioTrackTitles(rows) ==
+        std::vector<std::string>({"Playback Mix", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j"}));
+  rows.push_back(device("output", "k"));
+  CHECK(audioTrackTitles(rows).size() == 1 + kMaxAudioRows && audioTrackTitles(rows).back() == "j + k");
 }
 
 } // namespace

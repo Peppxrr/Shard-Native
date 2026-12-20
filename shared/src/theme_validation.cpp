@@ -302,6 +302,24 @@ std::string readQuoted(const std::string& css, size_t quotePos, size_t& endPos)
   return {};
 }
 
+// What follows "@key" on its line, up to a '*'. By hand: regular expressions
+// use up the stack with a long line, in GCC and in older versions of MSVC.
+std::string commentField(const std::string& comment, const std::string& key)
+{
+  for (size_t at = comment.find('@'); at != std::string::npos; at = comment.find('@', at + 1)) {
+    const size_t start = at + 1 + key.size();
+    if (start >= comment.size() || !std::equal(key.begin(), key.end(), comment.begin() + static_cast<std::ptrdiff_t>(at) + 1,
+                                               [](char a, char b) { return a == std::tolower(static_cast<unsigned char>(b)); }))
+      continue;
+    const size_t end = std::min(comment.find_first_of("\r\n*", start), comment.size());
+    if (start == end || !std::isspace(static_cast<unsigned char>(comment[start])))
+      continue;
+    if (std::string value = util::trimAscii(comment.substr(start, end - start)); !value.empty())
+      return value;
+  }
+  return {};
+}
+
 } // namespace
 
 std::string sanitizeThemeId(const std::string& id)
@@ -331,24 +349,17 @@ ThemeMeta parseThemeMeta(const std::string& css, const std::string& folder, cons
   meta.name = folder;
   meta.kind = kind;
 
-  // By hand and only the start of a long one: GCC's regular expressions use up
-  // the stack with a large file.
-  constexpr size_t kMaxComment = 8 * 1024;
   std::string comment;
   size_t start = css.starts_with("\xEF\xBB\xBF") ? 3 : 0;
   while (start < css.size() && std::isspace(static_cast<unsigned char>(css[start])))
     ++start;
   if (css.compare(start, 3, "/**") == 0)
     if (const size_t end = css.find("*/", start + 3); end != std::string::npos)
-      comment = css.substr(start + 3, std::min(end - start - 3, kMaxComment));
+      comment = css.substr(start + 3, end - start - 3);
 
   const char* keys[] = {"name", "author", "version", "description"};
   for (const char* key : keys) {
-    const std::regex pattern(std::string("@") + key + "[^\\S\\r\\n]+([^\\r\\n*]+)", std::regex::icase);
-    std::smatch match;
-    if (!std::regex_search(comment, match, pattern))
-      continue;
-    std::string value = util::trimAscii(match[1].str());
+    std::string value = commentField(comment, key);
     if (value.empty())
       continue;
     if (value.size() > 500)

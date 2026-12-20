@@ -6,6 +6,7 @@
 #include "encode/video_encoder.h"
 #include "log.h"
 #include "media/clock.h"
+#include "shard/policy/replay_policy.h"
 
 #include <algorithm>
 #include <atomic>
@@ -20,6 +21,7 @@ namespace shard {
 namespace {
 
 constexpr int kAudioBitrateKbps = 160;
+static_assert(kMaxAudioRows == policy::kMaxAudioSources, "Settings offers as many sources as there are tracks");
 
 } // namespace
 
@@ -138,7 +140,10 @@ struct EncodeHub::Impl {
     error.clear();
 
     std::vector<std::unique_ptr<audio::AacTrackEncoder>> audioTracks;
-    const auto titles = audioTrackTitles(config.read(&Config::audioSources));
+    // The names of the tracks and what plays on them come from the same rows.
+    const auto rows = config.read(&Config::audioSources);
+    audio.setSources(rows);
+    const auto titles = audioTrackTitles(rows);
     for (size_t i = 0; i < titles.size(); ++i) {
       auto track = audio::AacTrackEncoder::create(static_cast<int>(i), titles[i], kAudioBitrateKbps, error);
       if (!track)
