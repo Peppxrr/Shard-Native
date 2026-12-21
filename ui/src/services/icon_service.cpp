@@ -117,6 +117,19 @@ std::vector<fs::path> findPrograms(const fs::path& root, const std::set<std::str
   return found;
 }
 
+// Programs that run a game written for them: their own icon is the runtime's.
+bool isRuntime(const std::string& name)
+{
+  static const std::regex runtime("^(javaw?|pythonw?|node|electron|mono|dotnet|dosbox.*|love)\\.exe$", kNoCase);
+  return matches(name, runtime);
+}
+
+// One name contains the other, as "Peak" and PEAK.exe, after stem().
+bool sameName(const std::string& title, const std::string& other)
+{
+  return !title.empty() && !other.empty() && (title.find(other) != std::string::npos || other.find(title) != std::string::npos);
+}
+
 std::string environment(const char* name)
 {
   const char* value = std::getenv(name);
@@ -128,6 +141,7 @@ std::string environment(const char* name)
 struct Steam {
   std::vector<fs::path> roots;             // with a library cache
   std::map<std::string, std::string> apps; // lower-case install folder -> app id
+  std::vector<std::string> installs;       // install folders, whole paths
 };
 
 std::string firstMatch(const std::string& text, const std::regex& pattern)
@@ -173,12 +187,21 @@ const Steam& steam()
           return;
         const std::string text = readTextFile(fromPath(file.path()), 1 << 20).value_or("");
         const std::string id = firstMatch(text, appId), name = firstMatch(text, folder);
-        if (!id.empty() && !name.empty())
+        if (!id.empty() && !name.empty()) {
           out.apps[lowerText(name)] = id;
+          out.installs.push_back(fromPath(library / "steamapps" / "common" / toPath(name)));
+        }
       });
     return out;
   }();
   return found;
+}
+
+// Built once, on the icon worker, the first time a program is looked for by name.
+const InstalledPrograms& steamPrograms()
+{
+  static const InstalledPrograms programs(steam().installs);
+  return programs;
 }
 
 std::string steamIcon(const GameIconRequest& request)
@@ -325,6 +348,13 @@ bool writeProgramIcon(const std::string& program, const std::string& target)
   return icon && writePng(*icon, target, error);
 }
 
+bool writeWindowIcon(const std::string& program, const std::string& target)
+{
+  const auto icon = platform::windowIcon(program);
+  std::string error;
+  return icon && writePng(*icon, target, error);
+}
+
 } // namespace
 
 std::string desktopExecProgram(const std::string& exec)
@@ -355,14 +385,56 @@ std::string desktopExecProgram(const std::string& exec)
   return {};
 }
 
+InstalledPrograms::InstalledPrograms(const std::vector<std::string>& folders)
+{
+  // Windows programs only: Steam's Linux games are found through their
+  // install folder, and their files have no extension to tell them apart.
+  const auto take = [&](const fs::directory_entry& entry, const std::string& folder) {
+    std::error_code ec;
+    if (const std::string name = lowerName(entry.path()); name.ends_with(".exe") && entry.is_regular_file(ec))
+      files_[name].push_back({fromPath(entry.path()), folder});
+  };
+  // Bounded: a library can hold hundreds of games.
+  int listed = 0;
+  for (const auto& folder : folders) {
+    std::vector<fs::path> below;
+    eachEntry(toPath(folder), [&](const fs::directory_entry& entry) {
+      std::error_code ec;
+      if (entry.is_directory(ec) && !entry.is_symlink(ec))
+        below.push_back(entry.path());
+      else
+        take(entry, folder);
+    });
+    for (const auto& inner : below) {
+      if (++listed > 4000)
+        return;
+      eachEntry(inner, [&](const fs::directory_entry& entry) { take(entry, folder); });
+    }
+  }
+}
+
+std::optional<InstalledPrograms::Found> InstalledPrograms::find(const std::string& name) const
+{
+  // Many games have one; a single game in this library says nothing about
+  // the one the user meant.
+  static const std::regex vague("^(launcher|game|start|play|run|client|app|main|loader|bootstrap(per)?)(32|64)?\\.exe$",
+                                kNoCase);
+  const auto it = files_.find(lowerText(name));
+  if (it == files_.end() || matches(it->first, vague))
+    return std::nullopt;
+  // Twice in one game, as a copy below a tools folder, is still that game.
+  for (const auto& file : it->second)
+    if (file.folder != it->second.front().folder)
+      return std::nullopt;
+  return it->second.front(); // the one nearest the install folder
+}
+
 std::vector<std::string> gameIconCandidates(const GameIconRequest& request)
 {
   // These carry another product's icon, or none.
   static const std::regex helper("anti.?cheat|^eac|battleye|_be\\.exe$|^beservice|start_protected_game|crash|report|unins|"
                                  "setup|install|redist|prereq|dxsetup|updat|patcher|helper|cefprocess|bugsplat|dump",
                                  kNoCase);
-  static const std::regex runtime("^(javaw?|pythonw?|node|electron|mono|dotnet|dosbox.*|love)\\.exe$", kNoCase);
-
   std::set<std::string> names;
   for (const auto& program : request.executables)
     names.insert(lowerText(program));
@@ -395,11 +467,10 @@ std::vector<std::string> gameIconCandidates(const GameIconRequest& request)
   std::vector<std::pair<int, std::string>> ranked;
   for (const auto& file : candidates) {
     const std::string name = lowerName(file);
-    if (matches(name, helper) || matches(name, runtime))
+    if (matches(name, helper) || isRuntime(name))
       continue;
     int score = names.contains(name) ? 3 : 0;
-    if (const std::string own = stem(name);
-        !title.empty() && !own.empty() && (title.find(own) != std::string::npos || own.find(title) != std::string::npos))
+    if (sameName(title, stem(name)))
       score += 4;
     if (roots.contains(file.parent_path()) && !isBuildFolder(file.parent_path()))
       score += 1;
@@ -447,25 +518,57 @@ template <class Find> void IconService::run(Find find, Callback<Icons> done)
     reply({});
 }
 
+std::string IconService::gameIcon(GameIconRequest request)
+{
+  // A game first seen while it was not running is looked up again once its
+  // path is known.
+  const std::string key = "game:" + request.id + ":" + request.path.value_or("");
+  const bool running = request.path && !request.path->empty();
+  // Java or Python run the game: the icon of their file is theirs, and the
+  // game names itself only on its window.
+  const bool hosted = running && isRuntime(fileName(*request.path));
+  const std::string icon = cached(key, "game:" + request.id, [&](const std::string& target) {
+    // A game added by hand knows only its program's name. The one Steam game
+    // with a program of that name is its install, if the names agree.
+    const std::string title = stem(request.name);
+    if (!running && request.installPaths.empty())
+      for (const auto& program : request.executables) {
+        const auto found = isRuntime(program) ? std::nullopt : steamPrograms().find(program);
+        if (found && (sameName(title, stem(program)) || sameName(title, stem(lowerName(toPath(found->folder)))))) {
+          request.installPaths = {found->folder};
+          break;
+        }
+      }
+    if (hosted) {
+      if (std::string found = steamIcon(request); !found.empty())
+        return found;
+      if (writeWindowIcon(*request.path, target))
+        return target;
+    }
+    if (kWindows)
+      for (const auto& program : gameIconCandidates(request))
+        if (writeProgramIcon(program, target))
+          return target;
+    std::string found = steamIcon(request);
+    if (found.empty())
+      found = desktopIcon(request.executables, request.name);
+    if (found.empty() && running && !hosted && writeWindowIcon(*request.path, target))
+      found = target;
+    return found;
+  });
+  // A game that has just started may not show its window yet.
+  if (icon.empty() && running)
+    found_.erase(key);
+  return icon;
+}
+
 void IconService::games(std::vector<GameIconRequest> requests, Callback<Icons> done)
 {
   run(
       [this, requests = std::move(requests)](Icons& icons) {
-        for (const auto& request : requests) {
-          // A game first seen while it was not running is looked up again once
-          // its path is known.
-          const std::string icon =
-              cached("game:" + request.id + ":" + request.path.value_or(""), "game:" + request.id, [&](const auto& target) {
-                if (kWindows)
-                  for (const auto& program : gameIconCandidates(request))
-                    if (writeProgramIcon(program, target))
-                      return target;
-                std::string found = steamIcon(request);
-                return found.empty() ? desktopIcon(request.executables, request.name) : found;
-              });
-          if (!icon.empty())
+        for (const auto& request : requests)
+          if (const std::string icon = gameIcon(request); !icon.empty())
             icons[request.id] = icon;
-        }
       },
       std::move(done));
 }
@@ -490,10 +593,14 @@ void IconService::programs(std::vector<std::string> names, Callback<Icons> done)
             for (const auto& entry : *running)
               if (entry.exe == program && writeProgramIcon(platform::programPath(entry.pid), target))
                 return target;
+            // Not running: a tool that came with a Steam game, such as a mod
+            // updater or a settings program.
+            if (const auto found = steamPrograms().find(program); found && writeProgramIcon(found->path, target))
+              return target;
             return {};
           });
           if (icon.empty())
-            found_.erase(key); // not running yet; looked for again next time
+            found_.erase(key); // not running yet or not installed; looked for again next time
           else
             icons[name] = icon;
         }

@@ -62,6 +62,7 @@ int main(int argc, char** argv)
       {"settings", servicestest::runSettingsTests},
       {"hotkeys", servicestest::runHotkeysTests},
       {"desktop", servicestest::runDesktopTests},
+      {"icons", servicestest::runIconTests}, // also alone: it shows nothing
       {"app", servicestest::runAppTests},
   };
   for (const auto& suite : kSuites) {

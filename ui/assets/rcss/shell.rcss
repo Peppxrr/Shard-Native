@@ -80,6 +80,9 @@ body[data-page="capture"] .live { display: none; }
 #app[data-sidebar="rail"] .nav__item span { display: none; }
 #app[data-sidebar="rail"] .sidebar__part { padding: var(--sp-2); }
 #app[data-sidebar="rail"] .live { align-items: center; gap: var(--sp-2); }
+/* As large as the buttons below it, so the rail reads as one column. */
+#app[data-sidebar="rail"] .live .game-icon { width: 40dp; height: 36dp; }
+#app[data-sidebar="rail"] .live .game-icon shard-icon { width: 18dp; height: 18dp; }
 #app[data-sidebar="rail"] .live__text, #app[data-sidebar="rail"] .live__label { display: none; }
 #app[data-sidebar="rail"] .live__actions { flex-direction: column; }
 #app[data-sidebar="rail"] .live__actions .btn { flex: 0 0 auto; width: 40dp; height: 36dp; padding: 0; line-height: 36dp; }

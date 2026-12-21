@@ -196,6 +196,11 @@ std::optional<media::Image> programIcon(const std::string&)
   return std::nullopt; // ELF files carry no icons; the icon service reads desktop entries
 }
 
+std::optional<media::Image> windowIcon(const std::string&)
+{
+  return std::nullopt; // Wayland shows no program the windows of another
+}
+
 bool relaunch(const std::vector<std::string>& args, std::string& error)
 {
   // An AppImage starts again through its image file.

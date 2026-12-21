@@ -21,9 +21,17 @@ BoxElement::~BoxElement()
     std::erase(g_resized, this);
 }
 
-std::vector<BoxElement*> BoxElement::takeResized()
+std::vector<BoxElement*> BoxElement::takeResized(const Rml::Context* context)
 {
-  return std::exchange(g_resized, {});
+  std::vector<BoxElement*> taken;
+  std::erase_if(g_resized, [&](BoxElement* box) {
+    const Rml::Context* own = box->GetContext();
+    if (own && own != context)
+      return false;
+    taken.push_back(box);
+    return true;
+  });
+  return taken;
 }
 
 bool BoxElement::settle(float scale)

@@ -4,8 +4,11 @@
 #include "platform/tray_menu.h"
 #include "render/image_decode.h"
 #include "runtime/elements/image.h"
+#include "runtime/size_classes.h"
 #include "widgets/gallery.h"
 #include "widgets/widgets.h"
+
+#include <RmlUi/Core/ComputedValues.h>
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -141,6 +144,26 @@ void testGallery(Runtime& ui)
   // The window is wide, the card is not.
   CHECK_EQ(ui.document()->GetAttribute<Rml::String>("data-width", ""), "wide");
   CHECK_EQ(attribute(ui, ".g-card[data-size-container]", "data-width"), "narrow");
+}
+
+// The window moved to a monitor with twice the scale and the same size in pixels.
+void testScale(Runtime& ui)
+{
+  Rml::Element* main = uitest::find(ui, "main.content");
+  auto fontSize = [&] { return ui.document()->GetComputedValues().font_size(); };
+  auto sizeClass = [&] { return main->GetAttribute<Rml::String>("data-width", ""); };
+  const float font = fontSize();
+  const std::string wide = sizeClass();
+  ui.resize(1280, 720, 2);
+  ui.step(0.02);
+  // Written as var(--fs-14), which RmlUi does not compute again by itself.
+  CHECK_EQ(fontSize(), font * 2);
+  CHECK(sizeClass() != wide);
+  CHECK_EQ(sizeClass(), std::string(shard::ui::sizeClass(shard::ui::kWidthClasses, main->GetBox().GetSize(Rml::BoxArea::Border).x / 2)));
+  ui.resize(1280, 720, 1);
+  ui.step(0.02);
+  CHECK_EQ(fontSize(), font);
+  CHECK_EQ(sizeClass(), wide);
 }
 
 void testPixels(Runtime& ui)
@@ -384,6 +407,20 @@ void testSecondWindow(Runtime& ui)
   CHECK(second->readPixels(other) && hasColour(other, 1279, 719, 0x20, 0x40, 0x60, 1));
   CHECK_EQ(second->document()->GetAttribute<Rml::String>("data-theme", ""), "two-windows");
   ui.setTheme({});
+  ui.step(0.1);
+
+  // Each window measures its containers with its own scale, here a scale of 2
+  // on another monitor. The main window draws first.
+  second->resize(1280, 720, 2);
+  ui.step(0.1);
+  Rml::Element* content = find(*second, "main.content");
+  const std::string half = shard::ui::sizeClass(shard::ui::kWidthClasses, content->GetBox().GetSize(Rml::BoxArea::Border).x / 2);
+  CHECK_EQ(content->GetAttribute<Rml::String>("data-width", ""), half);
+  content->RemoveAttribute("data-size-container");
+  content->SetAttribute("data-size-container", ""); // waits for the next layout
+  ui.step(0.1);
+  CHECK_EQ(content->GetAttribute<Rml::String>("data-width", ""), half);
+  second->resize(1280, 720, 1);
   ui.step(0.1);
 
   // The device stays as long as one window needs it.
@@ -678,6 +715,7 @@ int main(int argc, char** argv)
     testNavigation(*ui);
     testAskingPage(*ui);
     testGallery(*ui);
+    testScale(*ui);
     testPixels(*ui);
     testUnchangedFrames(*ui);
     testReleasedShape(*ui);

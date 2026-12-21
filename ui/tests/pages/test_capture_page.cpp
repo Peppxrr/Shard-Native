@@ -242,6 +242,21 @@ void testNarrow()
     CHECK(dom::rectOf(lengths[i]).x >= dom::rectOf(lengths[i - 1]).right() - 1);
 }
 
+// At a scale of 1.25 in a window of 2048 x 1152 pixels, three rows of clips
+// reached into the padding at the end of the page. The scroll bar came and went
+// with every frame, and the clips grew and shrank with it.
+void testSettles()
+{
+  App app("recording", 2048, 1152, "capture", 1.25f);
+  Runtime& ui = app.ui();
+  Rml::Element* recent = uitest::find(ui, "#recent");
+  const float width = recent->GetClientWidth();
+  for (int frame = 0; frame < 6; ++frame) {
+    ui.step(0.02);
+    CHECK_EQ(recent->GetClientWidth(), width);
+  }
+}
+
 // What the core and the services report reaches the user, once.
 void testMessages()
 {
@@ -330,6 +345,7 @@ void run()
   testDrag();
   testSidebarButton();
   testNarrow();
+  testSettles();
   testMessages();
   testCleanUp();
   testExport();

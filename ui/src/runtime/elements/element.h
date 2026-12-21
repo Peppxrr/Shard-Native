@@ -19,11 +19,14 @@ public:
   // layout has to run again.
   virtual bool settle(float scale);
 
-  // Containers whose size changed since the last call.
-  static std::vector<BoxElement*> takeResized();
+  // Containers of a window whose size changed since the last call. Another
+  // window may have another scale.
+  static std::vector<BoxElement*> takeResized(const Rml::Context* context);
 
 protected:
   void OnResize() override;
+  // The size in dp changes with the scale, also where the size in pixels stays.
+  void OnDpRatioChange() override { OnResize(); }
   void OnAttributeChange(const Rml::ElementAttributes& changed) override;
 
 private:

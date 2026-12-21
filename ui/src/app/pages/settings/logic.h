@@ -60,9 +60,9 @@ bool matches(const std::string& query, const std::string& text);
 
 // --- columns -----------------------------------------------------------------
 
-// How many columns of groups fit into a width in dp. Sections have up to three
-// groups side by side, so a fourth column only comes when three would be wider
-// than anyone can read across.
+// How many columns of groups fit into a width in dp: one, or two side by side.
+// A third left most sections with a short row and a hole, so a wide window
+// centres two columns instead (settings.rcss).
 int columnsFor(float width);
 
 struct Block {

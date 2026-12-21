@@ -585,19 +585,25 @@ void Runtime::applySizeClasses()
 bool Runtime::settleContainers()
 {
   bool changed = false;
-  for (BoxElement* box : BoxElement::takeResized())
+  for (BoxElement* box : BoxElement::takeResized(context_))
     changed = box->settle(scale_) || changed;
   return changed;
 }
 
 void Runtime::updateLayout()
 {
+  if (context_->GetDensityIndependentPixelRatio() != scale_) {
+    context_->SetDensityIndependentPixelRatio(scale_);
+    // RmlUi computes lengths written in dp again, but not those that come from
+    // a var(), as all tokens do. Those would keep the old scale until something
+    // styles their element again, such as the pointer moving over it. New style
+    // sheets style every element again.
+    stylesDirty_ = true;
+  }
   if (stylesDirty_)
     applyStyles();
   if (context_->GetDimensions() != Rml::Vector2i(width_, height_))
     context_->SetDimensions({width_, height_});
-  if (context_->GetDensityIndependentPixelRatio() != scale_)
-    context_->SetDensityIndependentPixelRatio(scale_);
   applySizeClasses();
   settleContainers();
   context_->Update();

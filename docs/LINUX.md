@@ -342,7 +342,7 @@ Files without a Linux call, so they build and are tested everywhere: `audio_grap
 
 ### Game detection
 
-Processes come from `/proc` on every tick. Programs under Wine and Proton are reported with their Windows name and path, so Steam data and the games list match them, and their DLLs show in `/proc/<pid>/maps`. Steam is read from `~/.local/share/Steam`, `~/.steam/steam` and the Flatpak folder, Heroic from its own settings. GOG Galaxy, Ubisoft, EA, Battle.net and the Microsoft Store have no Linux equivalent.
+Processes come from `/proc` on every tick. Programs under Wine and Proton are reported with their Windows name and path, so Steam data and the games list match them, and their DLLs show in `/proc/<pid>/maps`. Steam is read from `~/.local/share/Steam`, `~/.steam/steam` and the Flatpak folder, Heroic from its own settings. GOG Galaxy, Ubisoft, EA, Battle.net and the Microsoft Store have no Linux equivalent. Wayland does not show a program the windows of another, so a game run by Java or Python (Minecraft) has no icon unless a desktop entry names it.
 
 ## obs-vkcapture and its licence
 

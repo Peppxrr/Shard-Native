@@ -37,6 +37,10 @@ LocalTime formatLocalTime(int64_t epochMs);
 // The icon inside a program file, 64 pixels. Nothing when it has none: the
 // system's stand-in is not returned. Alpha is straight.
 std::optional<media::Image> programIcon(const std::string& path);
+// The icon a running program put on its window, at the size it gave, often 32
+// pixels. A game run by Java or Python names itself only there. Nothing when
+// the program set none or has no window. Alpha is straight.
+std::optional<media::Image> windowIcon(const std::string& path);
 
 // Starts this program once more, on its own.
 bool relaunch(const std::vector<std::string>& args, std::string& error);

@@ -37,7 +37,11 @@
 .content[data-width="narrow"] .settings__nav-item[aria-current] { background-color: transparent; color: var(--fg); border-bottom-color: var(--accent-2); }
 
 /* --- sections, groups, rows ---------------------------------------------- */
-.settings-section { padding-bottom: var(--sp-10); }
+/* Two columns at most, in the middle of a wide window (logic.h, columnsFor). */
+.settings-section { max-width: 1200dp; margin: 0 auto; padding-bottom: var(--sp-10); }
+/* A line between sections shows where one ends. Search marks the first one it shows. */
+.settings-section + .settings-section { padding-top: var(--sp-8); border-top-width: 1px; border-top-color: var(--stroke-3); }
+.settings-section[data-first] { padding-top: 0; border-top-width: 0; }
 .settings-section h1 { margin-bottom: var(--sp-4); }
 .settings .filtered { display: none; }
 .groups { position: relative; }

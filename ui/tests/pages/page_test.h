@@ -32,13 +32,14 @@ inline void picture(Runtime& ui, const std::string& name)
 // One run of the app. Ends with a check that nothing was logged as a problem.
 class App {
 public:
-  App(const char* scenario, int width, int height, const char* page)
+  App(const char* scenario, int width, int height, const char* page, float scale = 1)
   {
     RuntimeOptions options;
     options.assets = SHARD_TEST_ASSETS;
     options.offscreen = options.software = true;
     options.width = width;
     options.height = height;
+    options.scale = scale;
     options.fixture = {{"scenario", scenario}};
     std::string error;
     runtime_ = Runtime::create(options, error);

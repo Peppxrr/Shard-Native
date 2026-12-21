@@ -71,6 +71,7 @@ void runDesktopTests();
 void runDiagnosticsTests();
 void runFacadeTests();
 void runHotkeysTests();
+void runIconTests();
 void runLibraryTests();
 void runOwnFilesTests();
 void runSettingsTests();

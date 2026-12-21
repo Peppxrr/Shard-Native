@@ -4,7 +4,7 @@ Where things go in the app and how they look. [UI-RUNTIME.md](UI-RUNTIME.md) cov
 
 ## Principles
 
-1. **The window is the workspace.** Pages use the full width and height at every size. No centred column with empty sides, no small dialog holding something that deserves a page.
+1. **The window is the workspace.** Pages use the full width and height at every size. No centred column with empty sides, no small dialog holding something that deserves a page. Settings is the exception: its rows of label and control read badly when wider, so the page centres two columns.
 2. **Content first.** Surfaces are flat and neutral. Colour means something: accent for the main action and selection, red for recording and deleting, amber for dropped frames and warnings, green for running.
 3. **One of each.** One primary button per view. A value is shown once per screen.
 4. **Quiet text.** Labels are nouns, buttons are verbs, sentence case everywhere. No slogans, no exclamation marks. Descriptions only where the label is not enough, one sentence.
@@ -119,7 +119,7 @@ Top to bottom, full width:
 
 One continuous page. Left: 200dp section list (Appearance, Capture, Video, Export, Audio, Shortcuts, Storage, App) that jumps to a section and follows scrolling; in `narrow` it becomes a tab row. `data-shard-section` on the page names the section in view. Search in the top bar filters the page to matching rows, with matches in order and everything else hidden; Enter jumps to the first.
 
-- A section is a 20/28 heading over groups. Groups flow into `min(4, floor(width / 520))` columns, at most three below 3200dp, in reading order. A group stays in its column when another one grows.
+- A section is a 20/28 heading over groups, at most 1200dp wide and centred, with a 1px `--stroke-3` line above every section but the first one shown. Groups flow into two columns from 1040dp, one below, in reading order. A group stays in its column when another one grows.
 - A row is label, optional one-line description, control on the right, 1px divider. Long controls (choice cards, audio sources, shortcut lists, theme grid) take the full group width under the label.
 - Changes are not live: a 56dp bar slides in at the bottom, "Unsaved changes", *Discard*, **Save changes** (Ctrl+S). Leaving or closing asks *Cancel / Discard changes / Save changes*. Theme, start with Windows and recording priority apply at once and have no effect on the bar.
 - Invalid input: red border, reason under the control, Save disabled.
