@@ -1,7 +1,7 @@
 // Pictures for games and programs, found on this computer: the icon inside the
-// right program file, Steam's library icon, or the icon of a Linux desktop
-// entry. Program icons are kept in <user data>/icon-cache, so they survive the
-// game closing.
+// right program file, Steam's library icon, the icon a running game put on its
+// window, or the icon of a Linux desktop entry. Program icons are kept in
+// <user data>/icon-cache, so they survive the game closing.
 #pragma once
 
 #include "services/app_services.h"
@@ -26,6 +26,7 @@ public:
 
 private:
   template <class Find> void run(Find find, Callback<Icons> done);
+  std::string gameIcon(contract::GameIconRequest request);
   // `key` is for this run, `diskKey` names the file.
   std::string cached(const std::string& key, const std::string& diskKey,
                      const std::function<std::string(const std::string& target)>& find);
@@ -34,6 +35,24 @@ private:
   std::map<std::string, std::string> found_; // worker; empty: looked for and not found
   bool legacyRemoved_ = false;
   Worker worker_{"icons"};
+};
+
+// Program files in the install folders of games, for games and programs Shard
+// has not seen running: in each folder and one folder below it, which holds
+// most games' programs and tools.
+class InstalledPrograms {
+public:
+  struct Found {
+    std::string path;
+    std::string folder; // the install folder it is in
+  };
+  explicit InstalledPrograms(const std::vector<std::string>& folders);
+  // The file of that name, when only one install folder has one and the name
+  // is not one that many games use, such as launcher.exe.
+  std::optional<Found> find(const std::string& name) const;
+
+private:
+  std::map<std::string, std::vector<Found>> files_; // lower-case name
 };
 
 // Program files worth looking into for the game's icon, best first. Games ship

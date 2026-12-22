@@ -107,7 +107,7 @@ bool matches(const std::string& query, const std::string& text)
 
 int columnsFor(float width)
 {
-  return std::clamp(static_cast<int>(width / 520), 1, width > 3200 ? 4 : 3);
+  return width >= 1040 ? 2 : 1;
 }
 
 float flow(const std::vector<Block>& blocks, int columns, float gap, std::vector<Place>& places)

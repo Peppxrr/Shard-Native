@@ -160,6 +160,47 @@ LocalTime formatLocalTime(int64_t epochMs)
   return out;
 }
 
+namespace {
+
+// The pixels of an icon at its own size.
+std::optional<media::Image> iconImage(HICON icon)
+{
+  ICONINFO parts{};
+  if (!GetIconInfo(icon, &parts))
+    return std::nullopt;
+  BITMAP color{};
+  bool ok = parts.hbmColor && GetObjectW(parts.hbmColor, sizeof(color), &color) == sizeof(color) && color.bmWidth > 0 &&
+            color.bmWidth <= 256 && color.bmHeight > 0 && color.bmHeight <= 256;
+  media::Image image;
+  if (ok) {
+    const int width = color.bmWidth, height = color.bmHeight;
+    image.width = width;
+    image.height = height;
+    image.bgra.assign(static_cast<size_t>(width) * height * 4, 0);
+    BITMAPINFO info{};
+    info.bmiHeader = {sizeof(BITMAPINFOHEADER), width, -height, 1, 32, BI_RGB, 0, 0, 0, 0, 0};
+    const HDC screen = GetDC(nullptr);
+    ok = GetDIBits(screen, parts.hbmColor, 0, height, image.bgra.data(), &info, DIB_RGB_COLORS) == height;
+    bool alpha = false;
+    for (size_t i = 3; ok && !alpha && i < image.bgra.size(); i += 4)
+      alpha = image.bgra[i] != 0;
+    if (ok && !alpha) {
+      // An icon from before alpha channels: its mask says what is see-through.
+      std::vector<uint8_t> mask(image.bgra.size());
+      ok = GetDIBits(screen, parts.hbmMask, 0, height, mask.data(), &info, DIB_RGB_COLORS) == height;
+      for (size_t i = 0; ok && i < mask.size(); i += 4)
+        image.bgra[i + 3] = mask[i] ? 0 : 255;
+    }
+    ReleaseDC(nullptr, screen);
+  }
+  if (parts.hbmColor)
+    DeleteObject(parts.hbmColor);
+  DeleteObject(parts.hbmMask);
+  return ok ? std::optional(std::move(image)) : std::nullopt;
+}
+
+} // namespace
+
 std::optional<media::Image> programIcon(const std::string& path)
 {
   constexpr int kSize = 64;
@@ -168,32 +209,48 @@ std::optional<media::Image> programIcon(const std::string& path)
   const UINT found = PrivateExtractIconsW(widen(path).c_str(), 0, kSize, kSize, &icon, &id, 1, LR_DEFAULTCOLOR);
   if (found == 0 || found == 0xffffffff || !icon)
     return std::nullopt;
-  media::Image image;
-  image.width = image.height = kSize;
-  image.bgra.assign(kSize * kSize * 4, 0);
-  BITMAPINFO info{};
-  info.bmiHeader = {sizeof(BITMAPINFOHEADER), kSize, -kSize, 1, 32, BI_RGB, 0, 0, 0, 0, 0};
-  ICONINFO parts{};
-  bool ok = false;
-  if (GetIconInfo(icon, &parts)) {
-    const HDC screen = GetDC(nullptr);
-    ok = parts.hbmColor && GetDIBits(screen, parts.hbmColor, 0, kSize, image.bgra.data(), &info, DIB_RGB_COLORS) == kSize;
-    bool alpha = false;
-    for (size_t i = 3; ok && !alpha && i < image.bgra.size(); i += 4)
-      alpha = image.bgra[i] != 0;
-    if (ok && !alpha) {
-      // An icon from before alpha channels: its mask says what is see-through.
-      std::vector<uint8_t> mask(image.bgra.size());
-      ok = GetDIBits(screen, parts.hbmMask, 0, kSize, mask.data(), &info, DIB_RGB_COLORS) == kSize;
-      for (size_t i = 0; ok && i < mask.size(); i += 4)
-        image.bgra[i + 3] = mask[i] ? 0 : 255;
-    }
-    ReleaseDC(nullptr, screen);
-    DeleteObject(parts.hbmColor);
-    DeleteObject(parts.hbmMask);
-  }
+  auto image = iconImage(icon);
   DestroyIcon(icon);
-  return ok ? std::optional(std::move(image)) : std::nullopt;
+  return image;
+}
+
+std::optional<media::Image> windowIcon(const std::string& path)
+{
+  struct Search {
+    std::filesystem::path program;
+    std::map<DWORD, bool> same; // process -> runs the program
+    std::optional<media::Image> visible, hidden;
+  } search{std::filesystem::path(widen(path)).lexically_normal(), {}, {}, {}};
+  EnumWindows(
+      [](HWND window, LPARAM data) -> BOOL {
+        auto& search = *reinterpret_cast<Search*>(data);
+        DWORD pid = 0;
+        GetWindowThreadProcessId(window, &pid);
+        auto known = search.same.find(pid);
+        if (known == search.same.end()) {
+          const std::filesystem::path own(widen(programPath(static_cast<int>(pid))));
+          known = search.same.emplace(pid, !own.empty() && _wcsicmp(own.lexically_normal().c_str(), search.program.c_str()) == 0).first;
+        }
+        const bool visible = IsWindowVisible(window);
+        if (!known->second || GetWindow(window, GW_OWNER) || (!visible && search.hidden))
+          return TRUE;
+        // Only an icon the program set itself: the one of its window class
+        // comes from the program file or is the system's stand-in. A hung
+        // program answers nothing instead of holding this up.
+        HICON icon = nullptr;
+        for (const WPARAM size : {WPARAM{ICON_BIG}, WPARAM{ICON_SMALL}}) {
+          DWORD_PTR answer = 0;
+          if (!icon && SendMessageTimeoutW(window, WM_GETICON, size, 0, SMTO_ABORTIFHUNG | SMTO_BLOCK, 200, &answer))
+            icon = reinterpret_cast<HICON>(answer);
+        }
+        // The window keeps owning the icon.
+        auto image = icon ? iconImage(icon) : std::nullopt;
+        if (image)
+          (visible ? search.visible : search.hidden) = std::move(image);
+        return !search.visible;
+      },
+      reinterpret_cast<LPARAM>(&search));
+  return search.visible ? std::move(search.visible) : std::move(search.hidden);
 }
 
 bool relaunch(const std::vector<std::string>& args, std::string& error)

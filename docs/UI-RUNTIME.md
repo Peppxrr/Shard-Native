@@ -158,7 +158,8 @@ adapt to the room they have, through `data-width`:
 | `ultrawide` | 2000 and more |
 
 It is on `<body>` for the window, on the content area, and on every element with
-a `data-size-container` attribute, measured from that element.
+a `data-size-container` attribute, measured from that element in the dp of its
+own window. A move to a monitor with another scale measures all of them again.
 `body[data-height="short"]` means below 560 dp. The limits are in
 `runtime/size_classes.h` and nowhere else.
 
@@ -290,7 +291,7 @@ ellipsis`, attribute selectors, `:hover :active :focus :focus-visible :checked
 | `@keyframes` + `animation: spin 1s` | duration first: `animation: 1s spin infinite` |
 | a positioned element added later lies on top | give it a `z-index`, even 0: added under the mouse it is otherwise drawn like inline content, behind its positioned siblings |
 | `<button disabled>` | RmlUi only styles it; the runtime swallows clicks on `[disabled]` and `[data-loading="true"]` |
-| `1px` | fine for hairlines; everything else in `dp`, which follows the display scale |
+| `1px` | fine for hairlines; everything else in `dp`, which follows the display scale. RmlUi computes a `var()` again only when the style of its element changes, so the runtime gives a window new style sheets when its scale changes |
 
 - Text needs a font family from `ui/assets/fonts`. Other scripts and emoji fall
   back to system fonts. There is no shaping, so Arabic and Indic text does not

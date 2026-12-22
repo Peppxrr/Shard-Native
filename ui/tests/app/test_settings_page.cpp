@@ -87,6 +87,25 @@ void testLayout(Runtime& ui, int columns)
   }
 }
 
+// A wide window keeps two columns of a readable width, in the middle.
+void testCentred(Runtime& ui)
+{
+  // Inside the padding, left of the scroll bar.
+  Rml::Element* scroll = uitest::find(ui, "#settings-scroll");
+  const Rml::Box& box = scroll->GetBox();
+  const float inside = scroll->GetAbsoluteOffset(Rml::BoxArea::Padding).x;
+  const float left = inside + box.GetEdge(Rml::BoxArea::Padding, Rml::BoxEdge::Left);
+  const float right = inside + scroll->GetClientWidth() - box.GetEdge(Rml::BoxArea::Padding, Rml::BoxEdge::Right);
+  Rml::ElementList sections;
+  ui.document()->QuerySelectorAll(sections, ".settings-section");
+  CHECK_EQ(sections.size(), size_t(8));
+  for (Rml::Element* section : sections) {
+    const dom::Rect frame = dom::rectOf(section);
+    CHECK(frame.width < right - left - 400);
+    CHECK(std::abs((frame.x - left) - (right - frame.right())) < 2);
+  }
+}
+
 void testSections(Runtime& ui)
 {
   for (const char* id : {"storage", "capture", "app", "appearance"}) {
@@ -621,7 +640,8 @@ int main(int argc, char** argv)
   run("idle", 3440, 1440, [](Runtime& ui) {
     ui.router().go("settings");
     ui.step(0.1);
-    testLayout(ui, 3);
+    testLayout(ui, 2);
+    testCentred(ui);
   });
   std::printf("%d checks, %d failures\n", shardtest::gChecks, shardtest::gFailures);
   return shardtest::gFailures ? 1 : 0;

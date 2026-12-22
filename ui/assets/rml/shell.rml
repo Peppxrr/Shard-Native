@@ -25,7 +25,7 @@
         <div class="sidebar__part live" data-class-live--recording="recording">
           <div class="live__who" data-attr-title="tooltip">
             <div class="game-icon" data-shard-slot="status-game-icon">
-              <shard-image data-if="icon != ''" data-attr-src="icon"/>
+              <shard-image fit="contain" data-if="icon != ''" data-attr-src="icon"/>
               <shard-icon data-if="icon == ''" data-attr-name="kind == 'monitor' ? 'monitor' : 'box'"/>
             </div>
             <div class="grow live__text">

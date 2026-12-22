@@ -88,9 +88,8 @@ void testColumns()
   CHECK_EQ(columnsFor(300), 1);
   CHECK_EQ(columnsFor(1039), 1);
   CHECK_EQ(columnsFor(1040), 2);
-  CHECK_EQ(columnsFor(1560), 3);
-  CHECK_EQ(columnsFor(2960), 3);
-  CHECK_EQ(columnsFor(5000), 4);
+  CHECK_EQ(columnsFor(1560), 2);
+  CHECK_EQ(columnsFor(5000), 2);
 
   std::vector<Place> places;
   CHECK_EQ(flow({}, 2, 10, places), 0.f);

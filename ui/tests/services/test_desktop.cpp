@@ -310,6 +310,79 @@ void testIconCandidates()
   CHECK_EQ(gameIconCandidates(request).size(), size_t{2});
 }
 
+void testInstalledPrograms()
+{
+  shardtest::TempDir temp;
+  const auto file = [&](const std::string& name) {
+    const std::string path = fromPath((temp.path / toPath(name)).make_preferred());
+    servicestest::writeFile(path, "");
+    return path;
+  };
+  const auto folder = [&](const char* name) { return fromPath((temp.path / name).make_preferred()); };
+  const std::string peak = file("PEAK/PEAK.exe");
+  const std::string settings = file("Toolkit/ConfigApp/Toolkit Settings.exe");
+  file("Toolkit/ConfigApp/Deeper/hidden.exe");
+  file("One/launcher.exe");
+  file("Two/launcher.exe");
+  file("Two/Game.exe");
+  const std::string wallpaper = file("Wallpaper/wallpaper64.exe");
+  file("Wallpaper/distribution/wallpaper64.exe");
+  file("Wallpaper/readme.txt");
+  const InstalledPrograms programs(
+      {folder("PEAK"), folder("Toolkit"), folder("One"), folder("Two"), folder("Wallpaper"), folder("Missing")});
+  const auto found = programs.find("peak.exe");
+  CHECK(found && found->path == peak && found->folder == folder("PEAK"));
+  const auto tool = programs.find("TOOLKIT SETTINGS.EXE"); // one folder down
+  CHECK(tool && tool->path == settings && tool->folder == folder("Toolkit"));
+  CHECK(!programs.find("hidden.exe"));   // two folders down
+  CHECK(!programs.find("launcher.exe")); // in two games: which one?
+  CHECK(!programs.find("game.exe"));     // in one here, in many elsewhere
+  const auto copies = programs.find("wallpaper64.exe");
+  CHECK(copies && copies->path == wallpaper); // two copies in one game
+  CHECK(!programs.find("readme.txt"));
+}
+
+#ifdef _WIN32
+// A hidden window of this program with an icon of its own, as Minecraft sets
+// one on the window of Java.
+void testWindowIcon()
+{
+  const std::string self = platform::executablePath();
+  WNDCLASSW type{};
+  type.lpfnWndProc = DefWindowProcW;
+  type.hInstance = GetModuleHandleW(nullptr);
+  type.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+  type.lpszClassName = L"ShardWindowIconTest";
+  RegisterClassW(&type);
+  const HWND window = CreateWindowExW(0, type.lpszClassName, L"Icon test", WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr,
+                                      nullptr, type.hInstance, nullptr);
+  CHECK(window != nullptr);
+  CHECK(!platform::windowIcon(self)); // the icon of its class is not its own
+
+  BITMAPINFO info{};
+  info.bmiHeader = {sizeof(BITMAPINFOHEADER), 32, -32, 1, 32, BI_RGB, 0, 0, 0, 0, 0};
+  void* bits = nullptr;
+  const HBITMAP color = CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, &bits, nullptr, 0);
+  for (int i = 0; i < 32 * 32; ++i)
+    reinterpret_cast<uint32_t*>(bits)[i] = 0xff408020; // ARGB
+  const std::vector<uint8_t> opaque(32 * 4, 0);
+  const HBITMAP mask = CreateBitmap(32, 32, 1, 1, opaque.data());
+  ICONINFO parts{TRUE, 0, 0, mask, color};
+  const HICON icon = CreateIconIndirect(&parts);
+  SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(icon));
+  const auto image = platform::windowIcon(self);
+  CHECK(image && image->width == 32 && image->height == 32);
+  CHECK(image && image->bgra[0] == 0x20 && image->bgra[1] == 0x80 && image->bgra[2] == 0x40 && image->bgra[3] == 0xff);
+  CHECK(!platform::windowIcon(self + ".other.exe"));
+
+  DestroyWindow(window);
+  UnregisterClassW(type.lpszClassName, type.hInstance);
+  DestroyIcon(icon);
+  DeleteObject(color);
+  DeleteObject(mask);
+}
+#endif
+
 void testIconCache()
 {
 #ifdef _WIN32
@@ -364,6 +437,14 @@ void servicestest::runDesktopTests()
   testAutostart();
   testSingleInstance();
   testEnvironment();
+}
+
+void servicestest::runIconTests()
+{
   testIconCandidates();
+  testInstalledPrograms();
   testIconCache();
+#ifdef _WIN32
+  testWindowIcon();
+#endif
 }

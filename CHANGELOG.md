@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- After a move to a monitor with another display scale, text and some parts of the window kept the size of the old monitor until the pointer passed over them. The tabs of Library and Games grew and shrank this way.
+- At some window sizes the Capture page switched its clips between two sizes without end, for example at a display scale of 125 %.
+- Minecraft and other games that run on Java or Python show their own icon instead of none.
+- Games added by hand and tools that came with a Steam game, such as a settings program, show their icon also when they have not run since Shard started.
+- In the narrow sidebar, the picture of the game is as large as the buttons below it.
+
+**Changed**
+
+- Settings keep to two columns in a large or maximised window and sit in the middle of it. A line separates the sections.
+
 ## 0.2.0
 
 The first native version. Shard is now written in C++ from top to bottom, without Electron and without libobs. Your settings, clips, games and themes from 0.1.x are kept: install it over the old app and it moves by itself.

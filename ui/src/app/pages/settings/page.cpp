@@ -281,6 +281,12 @@ void SettingsPage::checkFields()
 bool SettingsPage::filterRows()
 {
   bool changed = false, any = false;
+  const auto flag = [&](Rml::Element* element, const char* name, bool on) {
+    if (element->HasAttribute(name) != on) {
+      dom::flag(element, name, on);
+      changed = true;
+    }
+  };
   const auto hide = [&](Rml::Element* element, bool hidden) {
     if (element->IsClassSet("filtered") == hidden)
       return;
@@ -308,6 +314,7 @@ bool SettingsPage::filterRows()
       sectionShown = sectionShown || (shown && !switchedOff(card, section));
     }
     hide(section, !sectionShown);
+    flag(section, "data-first", sectionShown && !any); // has no line above it
     any = any || sectionShown;
     if (Rml::Element* item = nav_->QuerySelector("[data-section=\"" + id + "\"]"))
       dom::flag(item, "data-empty", !sectionShown);

@@ -806,12 +806,40 @@ void testEmpty()
   CHECK(visible(ui, "#import"));
 }
 
+// After a move to a monitor with another scale the tabs are as wide as in a
+// window that started there. They used to keep the old size of their text.
+void testOtherScale()
+{
+  auto widths = [](Runtime& ui) {
+    std::vector<float> out;
+    Rml::ElementList tabs;
+    ui.document()->QuerySelectorAll(tabs, "#tabs button");
+    for (Rml::Element* tab : tabs)
+      out.push_back(tab->GetBox().GetSize(Rml::BoxArea::Border).x);
+    return out;
+  };
+  std::vector<float> there;
+  {
+    App app("idle", 2560, 1440, "library", 1.25f);
+    there = widths(app.ui());
+  }
+  App app("idle", 1600, 900, "library");
+  app.ui().resize(2560, 1440, 1.25f);
+  settle(app.ui());
+  const std::vector<float> moved = widths(app.ui());
+  CHECK(!there.empty());
+  CHECK_EQ(moved.size(), there.size());
+  for (size_t i = 0; i < moved.size() && i < there.size(); ++i)
+    CHECK(std::abs(moved[i] - there[i]) < 0.5f);
+}
+
 void run()
 {
   testNames();
   testWide();
   testNarrow();
   testEmpty();
+  testOtherScale();
 }
 
 } // namespace

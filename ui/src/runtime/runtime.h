@@ -184,6 +184,8 @@ public:
   bool screenshot(const std::string& path, std::string& error);
   // Steps the simulated clock and draws one frame. Offscreen only.
   void step(double seconds);
+  // Another size and scale, as after a move to another monitor. Offscreen only.
+  void resize(int width, int height, float scale) { windowResized(width, height, scale); }
   bool readPixels(PixelImage& out) { return renderer_->readPixels(out); }
   int problems() const { return system().problems(); }
 

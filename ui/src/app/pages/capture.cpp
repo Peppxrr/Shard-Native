@@ -437,13 +437,18 @@ private:
       again = true;
     }
     const float width = recent->GetClientWidth() / scale;
-    const float scroll = find(".page-scroll")->GetScrollTop();
+    Rml::Element* area = find(".page-scroll");
+    const float scroll = area->GetScrollTop();
     const float top = (recent->GetAbsoluteTop() + scroll - page->GetAbsoluteTop()) / scale + 40;
     const float height = page->GetClientHeight() / scale;
+    // Rows that reach into the padding at the end of the page bring the scroll
+    // bar. It makes the clips narrower and so lower, they fit without it, and
+    // the page would switch between both forever.
+    const float below = area->GetBox().GetEdge(Rml::BoxArea::Padding, Rml::BoxEdge::Bottom) / scale + 4;
     if (width <= 0)
       return again;
     const int columns = clipColumns(width);
-    const int rows = std::max(2, static_cast<int>((height - top - 4) / clipRowHeight(width, columns)));
+    const int rows = std::max(2, static_cast<int>((height - top - below) / clipRowHeight(width, columns)));
     if (columns != columns_ || rows != rows_ || std::abs(width - gridWidth_) > 0.5f) {
       gridWidth_ = width;
       columns_ = columns;
